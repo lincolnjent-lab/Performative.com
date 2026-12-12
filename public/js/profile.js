@@ -7,13 +7,13 @@ import { GENRES } from './artists.js';
 const QUIZZES = [
   { key: 'who', name: 'WHO ARE YOU?', todo: 'Your genres and favorites' },
   { key: 'niche', name: 'NICHE OR NOT', todo: 'How deep your taste goes' },
-  { key: 'super', name: 'SUPER SPECIFIC', todo: 'Who you have actually heard' }
+  { key: 'super', name: 'SUPER SPECIFIC', todo: 'Who you actually like' }
 ];
 const PREVIEW = [['Indie', 5], ['R&B', 4], ['Hip-Hop', 3], ['Folk', 2]];
 
 export function renderProfile($, saved) {
   const r = saved?.result || null;
-  const pending = (() => { try { return JSON.parse(localStorage.getItem('freshfinds-super-v1') || '[]').length; } catch { return 0; } })();
+  const pending = (() => { try { return JSON.parse(localStorage.getItem('freshfinds-super-v2') || '[]').length; } catch { return 0; } })();
   const done = {
     who: Boolean(r && (r.who || !r.nicheOnly)),
     niche: Boolean(r?.niche),
@@ -56,8 +56,10 @@ export function renderProfile($, saved) {
   const stats = [
     ['Artists you know', r ? (r.favorites?.length || 0) + (r.known?.length || 0) : 0],
     ['To discover', r?.unheard?.length || 0],
+    ['Artists you like', r?.liked?.length || 0],
     ['Niche picks', r?.niche || 0],
-    ['No Likeys', r?.disliked?.length || 0]
+    ['Not for you', r?.disliked?.length || 0],
+    ['Swipes', r?.swipes || 0]
   ];
   $('sp-stats').replaceChildren(...stats.map(([label, n]) => {
     const div = document.createElement('div');

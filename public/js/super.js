@@ -1,16 +1,14 @@
-// "Super Specific": a swipe quiz that sharpens the results of "Who are you?".
-// It unlocks once that quiz (or Niche or Not) is done, and shows one artist at a time:
-//   right  I know them          (their genre counts for more)
-//          The point is finding who you HAVE listened to, so after this the well-known
-//          artists like them come up next, and that genre comes up more for a few cards.
-//   left   never heard of them  (they go to the front of your recommendations)
-//   down   I don't like them    (never suggested; two in a genre, with none known there, rules the genre out)
+// "Super Specific": the last quiz. The first two find who you KNOW; this one asks
+// who you actually LIKE. It unlocks once Who are you? (or Niche or Not) is done:
+//   right  I like them          (their genre counts for more, and artists like them come up next)
+//   left   not for me           (shatters; never suggested; two in a genre, with none liked there, rules it out)
+//   down   never heard of them  (they go to the front of your recommendations)
 //   up     flip the card over to an "Artist's Profile" link (their Apple Music or Spotify page)
-// Artists come from your genres first (ones the first quiz didn't show), mixed with the
-// genres next door and now and then something further out; then from artists similar to
-// the ones you know (Deezer). It keeps moving between genres so it never gets samey.
+// Artists you already said you know come up first, mixed in with ones from your genres,
+// the genres next door and now and then something further out; then artists similar to
+// the ones you like (Deezer). It keeps moving between genres so it never gets samey.
 // It never runs out on its own; after 50 swipes it reminds you that you can stop.
-// Every swipe is saved as you go (freshfinds-super-v1), so leaving and coming back picks
+// Every swipe is saved as you go (freshfinds-super-v2), so leaving and coming back picks
 // up where you were; I'm done folds them into your saved quiz result.
 
 import { GENRES, NEAR } from './artists.js';
@@ -24,8 +22,9 @@ const MAX_RUN = 2;  // cards in a row from one genre
 const BORED = 3;    // "never heard of them" swipes in a row before we change genre
 const COOL = 6;     // cards before that genre can come back
 const FAR = 90; // pixels of drag that count as a swipe
-const PENDING = 'freshfinds-super-v1'; // this round's swipes, kept until you press I'm done
-const DIRS = { right: 'I know them', left: 'Never heard of them', down: "Don't like them", up: "Artist's profile" };
+export const PENDING = 'freshfinds-super-v2'; // this round's swipes, kept until you press I'm done
+// The first quizzes find who you KNOW. This one asks who you actually LIKE.
+const DIRS = { right: 'I like them', left: 'Not for me', down: 'Never heard of them', up: "Artist's profile" };
 
 export function initSuper({ $, say, saved, onDone }) {
   const startBtn = $('ss-start');
@@ -52,8 +51,8 @@ export function initSuper({ $, say, saved, onDone }) {
   let cool = new Map(); // genre -> cards until it can come back
   let lastGenre = null;
   let run = 0;        // cards in a row from lastGenre
-  let lefts = 0;      // "never heard of them" swipes in a row
-  let hot = new Map(); // genre -> cards it stays extra likely, after "I know them"
+  let misses = 0;      // "never heard of them" swipes in a row
+  let hot = new Map(); // genre -> cards it stays extra likely, after "I like them"
 
   // ---- Locked until "Who are you?" is done ----
   function refresh() {
@@ -76,8 +75,8 @@ export function initSuper({ $, say, saved, onDone }) {
     $('ss-resume').textContent = kept ? `You have ${kept} swipe${kept === 1 ? '' : 's'} saved from last time. We'll pick up right where you left off.` : '';
     $('ss-go').textContent = kept ? 'Keep swiping' : 'Start swiping';
     say(kept
-      ? "Welcome back! I remember every swipe. Let's keep finding who you've actually listened to."
-      : "Super Specific: show me who you've actually listened to, and I'll zero in on exactly what you like.");
+      ? "Welcome back! I remember every swipe. Let's keep finding who you actually like."
+      : "Super Specific: you've shown me who you know. Now, who do you actually like? Swipe and I'll zero in.");
     $('ss-go').focus();
   });
 
@@ -150,11 +149,21 @@ export function initSuper({ $, say, saved, onDone }) {
     top.slice(0, 4).forEach((g) => { weights[g] = 6; });
     buckets = new Map(Object.keys(weights).map((g) => [g, shuffle(GENRES[g].artists.filter((n) => !used.has(squash(n)))).map((name) => ({ name, genre: g }))]));
     buckets.forEach((list) => list.forEach((a) => used.add(squash(a.name))));
+    // Artists you said you know, but haven't told me if you like: mixed in first.
+    const rated = new Set([...(base.liked || []), ...(base.disliked || [])].map(squash));
+    const seen = new Set();
+    shuffle([...base.favorites, ...base.known]).forEach((a) => {
+      const key = squash(a.name);
+      if (rated.has(key) || seen.has(key) || answers.some((x) => squash(x.artist.name) === key)) return;
+      seen.add(key);
+      const pile = buckets.get(a.genre);
+      if (pile) pile.splice(Math.floor(Math.random() * Math.min(3, pile.length + 1)), 0, { ...a, rate: true });
+    });
     cool = new Map();
     hot = new Map();
     lastGenre = null;
     run = 0;
-    lefts = 0;
+    misses = 0;
     queue = [];
     fill();
   }
@@ -332,9 +341,9 @@ export function initSuper({ $, say, saved, onDone }) {
         <div class="ss-face ss-front">
           <div class="ss-photo"><span class="ss-initial"></span></div>
           <div class="ss-info"><b class="ss-name"></b><span class="ss-meta"></span></div>
-          <i class="ss-stamp" data-dir="right">KNOW 'EM</i>
-          <i class="ss-stamp" data-dir="left">NEW TO ME</i>
-          <i class="ss-stamp" data-dir="down">NOPE</i>
+          <i class="ss-stamp" data-dir="right">LIKE</i>
+          <i class="ss-stamp" data-dir="left">NOPE</i>
+          <i class="ss-stamp" data-dir="down">WHO?</i>
         </div>
         <div class="ss-face ss-back" inert>
           <a class="ss-profile" target="_blank" rel="noopener">Artist's Profile</a>
@@ -347,7 +356,7 @@ export function initSuper({ $, say, saved, onDone }) {
     if (isBehind) el.inert = true;
     el.tabIndex = 0;
     el.setAttribute('role', 'group');
-    el.setAttribute('aria-label', `${artist.name}. Right: I know them. Left: never heard of them. Down: don't like them. Up: their profile.`);
+    el.setAttribute('aria-label', `${artist.name}. Right: I like them. Left: not for me. Down: never heard of them. Up: their profile.`);
     drag(el);
     return el;
   }
@@ -355,7 +364,7 @@ export function initSuper({ $, say, saved, onDone }) {
   function paint(el, artist) {
     if (!el) return;
     if (artist.img) el.querySelector('.ss-photo').style.backgroundImage = `url("${artist.img}")`;
-    const bits = [artist.genre];
+    const bits = [artist.rate ? 'You know them' : artist.genre];
     if (artist.fans != null) bits.push(fans(artist.fans));
     el.querySelector('.ss-meta').textContent = bits.join(' · ');
     const link = el.querySelector('.ss-profile');
@@ -430,17 +439,17 @@ export function initSuper({ $, say, saved, onDone }) {
       return;
     }
     history.push({
-      artist: el.artist, dir, queue: [...queue], lastGenre, run, lefts,
+      artist: el.artist, dir, queue: [...queue], lastGenre, run, misses,
       buckets: new Map([...buckets].map(([g, l]) => [g, [...l]])),
       cool: new Map(cool), hot: new Map(hot), reminded: !remind.hidden
     });
     undoBtn.disabled = false;
     answers.push({ artist: el.artist, dir });
     savePending();
-    lefts = dir === 'left' ? lefts + 1 : 0;
+    misses = dir === 'down' ? misses + 1 : 0;
     const stamp = el.querySelector(`.ss-stamp[data-dir="${dir}"]`);
     if (stamp) stamp.style.opacity = 1;
-    if (dir === 'down') {
+    if (dir === 'left') {
       history[history.length - 1].shards = shatter(el);
       el.classList.add('is-gone', 'is-shattered');
     } else {
@@ -449,18 +458,18 @@ export function initSuper({ $, say, saved, onDone }) {
     el.style.transform = '';
     setTimeout(() => el.remove(), 600);
     if (dir === 'right') {
-      hot.set(el.artist.genre, 5); // you know this genre: stay near it for a bit
+      hot.set(el.artist.genre, 5); // you like this genre: stay near it for a bit
       expand(el.artist);
     }
     count.textContent = `${answers.length} swiped`;
     const lines = {
-      right: `${el.artist.name}: noted. More ${el.artist.genre} like that.`,
-      left: `${el.artist.name} goes on your list to try.`,
-      down: `Okay, no ${el.artist.name}. Ever.`
+      right: `${el.artist.name}: a keeper. More ${el.artist.genre} like that.`,
+      left: `Not for you? Okay, no ${el.artist.name}.`,
+      down: `Never heard of ${el.artist.name}? They go on your list to try.`
     };
     say(lines[dir]);
-    if (lefts >= BORED) {
-      lefts = 0;
+    if (misses >= BORED) {
+      misses = 0;
       moveOn(el.artist.genre);
       say(`Lots of new names in ${el.artist.genre}. Let's switch it up.`);
     }
@@ -476,7 +485,7 @@ export function initSuper({ $, say, saved, onDone }) {
   function undo() {
     const last = history.pop();
     if (!last) return;
-    ({ queue, lastGenre, run, lefts, buckets, cool, hot } = last);
+    ({ queue, lastGenre, run, misses, buckets, cool, hot } = last);
     answers.pop();
     savePending();
     undoBtn.disabled = !history.length;
@@ -562,7 +571,7 @@ function shatter(el, given = null, back = false) {
     shard.className = 'ss-shard';
     shard.style.clipPath = `polygon(${pc.pts.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
     const copy = face.cloneNode(true);
-    copy.querySelectorAll('.ss-stamp').forEach((st) => { st.style.opacity = st.dataset.dir === 'down' ? 1 : 0; });
+    copy.querySelectorAll('.ss-stamp').forEach((st) => { st.style.opacity = st.dataset.dir === 'left' ? 1 : 0; });
     shard.append(copy);
     layer.append(shard);
     const out = `translate(${pc.dx}px, ${pc.dy}px) rotate(${pc.rot}deg) scale(.85)`;
@@ -614,18 +623,20 @@ export function merge(base, answers) {
   const weights = Object.fromEntries(base.genres);
   const questioned = new Set(base.questioned || []);
   const pick = (dir) => answers.filter((a) => a.dir === dir).map(({ artist: { name, genre } }) => ({ name, genre }));
-  const knownNow = pick('right');
-  const unheardNow = pick('left');
-  const dislikedNow = pick('down');
-  knownNow.forEach((a) => { weights[a.genre] = (weights[a.genre] || 0) + 1; });
-  // A genre is ruled out by two dislikes there and nothing known there this round.
+  const knew = new Set([...base.favorites, ...base.known].map((a) => squash(a.name)));
+  const likedNow = pick('right');
+  const knownNow = likedNow.filter((a) => !knew.has(squash(a.name)));
+  const unheardNow = pick('down').filter((a) => !knew.has(squash(a.name)));
+  const dislikedNow = pick('left');
+  likedNow.forEach((a) => { weights[a.genre] = (weights[a.genre] || 0) + 2; });
+  // A genre is ruled out by two "not for me"s there and nothing liked there this round.
   const tally = {};
   dislikedNow.forEach((a) => {
     weights[a.genre] = (weights[a.genre] || 0) - 1;
     tally[a.genre] = (tally[a.genre] || 0) + 1;
   });
   Object.entries(tally).forEach(([g, bad]) => {
-    if (bad >= 2 && !knownNow.some((a) => a.genre === g)) questioned.add(g);
+    if (bad >= 2 && !likedNow.some((a) => a.genre === g)) questioned.add(g);
   });
   const genres = Object.entries(weights).filter(([g, w]) => !questioned.has(g) && w > 0).sort((a, b) => b[1] - a[1]);
   const out = (list) => list.filter((a) => !questioned.has(a.genre));
@@ -633,6 +644,7 @@ export function merge(base, answers) {
     ...base,
     known: [...base.known, ...out(knownNow)],
     unheard: [...out(base.unheard || []), ...out(unheardNow)],
+    liked: [...(base.liked || []), ...likedNow.map((a) => a.name)],
     disliked: [...(base.disliked || []), ...dislikedNow.map((a) => a.name)],
     questioned: [...questioned],
     genres: genres.length ? genres : base.genres,

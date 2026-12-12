@@ -60,7 +60,7 @@ export function initWho({ $, say, onDone }) {
   $('who-start').addEventListener('click', () => {
     panel.hidden = false;
     $('style-start').hidden = true;
-    say('First things first: three artists you love, from three different genres.');
+    say('First things first: three artists you listen to, from three different genres.');
     inputs[0].focus();
   });
   $('who-cancel').addEventListener('click', () => {
@@ -190,7 +190,7 @@ export function initWho({ $, say, onDone }) {
     }
     grid.replaceChildren(...picks.map(tile));
     update();
-    say("Click the artists you've listened to.");
+    say("Click every artist you know, even ones you're not into. Liking comes later.");
     grid.querySelector('button')?.focus();
   }
 

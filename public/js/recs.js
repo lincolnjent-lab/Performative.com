@@ -14,7 +14,8 @@ export async function buildRecs({ favorites, known, skipped = [], genres, dislik
   const out = new Set(questioned);
   const allowed = (g) => !out.has(g);
   const knownNames = new Set([...favorites, ...known].map((a) => a.name));
-  const knownIn = (g) => [...favorites, ...known].filter((a) => a.genre === g).map((a) => a.name);
+  // Ones you know but said are not for you (Super Specific) don't steer the picks.
+  const knownIn = (g) => [...favorites, ...known].filter((a) => a.genre === g && !disliked.includes(a.name)).map((a) => a.name);
   const order = genres.map(([g]) => g).filter((g) => GENRES[g] && allowed(g));
   if (!order.length) order.push(...['Pop', 'Indie', 'Hip-Hop', 'Rock'].filter(allowed).slice(0, 2));
   const top = order.slice(0, 2);

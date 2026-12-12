@@ -7,9 +7,10 @@ const QUIZZES = {
   who: {
     title: 'WHO ARE YOU? · about 2 minutes',
     steps: [
-      'Name <b>three artists you love</b>, from three different genres.',
-      'Click every artist you\'ve listened to: at least <b>15 clicks</b>, up to 25.',
-      '<b>None of these</b> shuffles in new ones. <b>No Likey</b> rules out an artist and their genre.',
+      'Name <b>three artists you listen to</b>, from three different genres.',
+      'Click every artist you <b>know</b>: at least <b>15 clicks</b>, up to 25.',
+      'This one is only about <b>who you know</b>. Liking comes later, in <b>SUPER SPECIFIC</b>.',
+      '<b>None of these</b> shuffles in new ones.',
       'Your songs on <b>Play it safe</b> are rebuilt around your answers.'
     ]
   },
@@ -26,7 +27,7 @@ const QUIZZES = {
     title: 'SUPER SPECIFIC · as long as you like',
     steps: [
       'Artists come up one at a time, from your genres and beyond.',
-      'Swipe <b>right</b> if you know them, <b>left</b> if you\'ve never heard of them, <b>down</b> if you don\'t like them, <b>up</b> for their profile.',
+      "You've shown me who you know. Now: swipe <b>right</b> if you like them, <b>left</b> if they're not for you, <b>down</b> if you've never heard of them, <b>up</b> for their profile.",
       'Every swipe is saved as you go, so stop whenever you like.',
       'Press <b>I\'m done</b> and your picks get sharper.'
     ],

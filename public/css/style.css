@@ -882,7 +882,7 @@ footer strong { color: var(--text); }
 .sp-g-track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .06); }
 .sp-g-track i { display: block; height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.2, .8, .3, 1); }
 .sp-g-val { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
-.sp-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-stats { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .sp-stats div { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
 .sp-stats dt { color: var(--muted); font-size: .7rem; }
 .sp-stats dd { margin: 2px 0 0; font: 800 1.35rem/1.1 "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
@@ -972,3 +972,6 @@ footer strong { color: var(--text); }
 @media (prefers-reduced-motion: reduce) {
   .ss-card, .ss-card.is-gone, .ss-flip { transition-duration: .01s; }
 }
+
+/* WHO ARE YOU? is only about who you know now: No Likey lives in the other quizzes. */
+#who-nolikey[hidden] { display: none; }
