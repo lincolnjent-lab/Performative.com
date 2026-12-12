@@ -1,4 +1,4 @@
-// "Get weird": songs by artists almost nobody listens to, who still sound like you.
+// "Niche o'clock": songs by artists almost nobody listens to, who still sound like you.
 // Starting from artists you like, we hop from artist to similar artist on Deezer, each
 // time stepping toward the one with the fewest fans, and keep the small ones we pass.
 //   tiny:  fewer than 1,000 fans

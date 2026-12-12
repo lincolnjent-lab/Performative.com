@@ -110,7 +110,7 @@ const mascot = initMascot({ guy: $('guy'), track: $('track'), bubble: $('bubble'
 // The layout changes with the service, so put the guy back under the pressed button.
 onServiceChange(() => mascot.moveTo(dialButtons.find((b) => b.getAttribute('aria-pressed') === 'true') || dialButtons[0], false));
 
-// Modes: "songs" (Play it safe), "style" (Know your style) and "weird" (Get weird).
+// Modes: "songs" (Play it safe), "style" (Know your style) and "weird" (Niche o'clock).
 const ORDER = { songs: 0, style: 1, weird: 2 };
 let currentMode = 'songs';
 
@@ -301,7 +301,7 @@ function showRecs(recs) {
   if (recs.rarest) boom.setSong(recs.rarest);
 }
 
-// ---- Get weird: small artists who still sound like you ----
+// ---- Niche o'clock: small artists who still sound like you ----
 
 let weirdFor = null; // the liked artists the current small-artist songs came from
 let weirdLoading = null;
@@ -330,7 +330,7 @@ async function loadWeird() {
     weirdFor = key;
     say('These artists have tiny fanbases, and some have barely a hundred fans. Find one you like? Follow them, save the song, tell a friend. That\'s how small creators keep going.');
   } catch {
-    say("I couldn't reach the small artists right now. Press Get weird again in a bit.");
+    say("I couldn't reach the small artists right now. Press Niche o'clock again in a bit.");
   } finally {
     weirdLoading = null;
     grids.forEach((g) => g.classList.remove('is-loading'));
