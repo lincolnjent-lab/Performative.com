@@ -1,7 +1,7 @@
 {
   // Cloudflare deploy settings. The public/ folder is the site; src/worker.js only
   // answers /api/* requests (reading album covers with Claude) and serves everything else as-is.
-  "name": "bmis235-html-5-0",
+  "name": "performative-com",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],

@@ -1,4 +1,4 @@
-# bmis235-html-5.0
+# Performative.com
 A Music Finding App
 
 ## Running the tests
