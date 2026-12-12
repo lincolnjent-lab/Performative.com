@@ -859,6 +859,40 @@ footer strong { color: var(--text); }
 .upload-dialog::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(3px); }
 .upload-dialog[open] { animation: help-pop .25s cubic-bezier(.3, .7, .3, 1.2); }
 @keyframes help-pop { from { opacity: 0; transform: scale(.94); } }
+/* Your style profile (profile.js), under the quiz buttons */
+.style-profile { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07); animation: tab-item .5s cubic-bezier(.2, .8, .3, 1) .15s both; }
+.sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.sp-head h3 { margin: 0; font: 800 1.05rem/1.2 "Space Grotesk", Inter, sans-serif; }
+.sp-pct { color: var(--muted); font-size: .82rem; font-weight: 700; }
+.sp-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.sp-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .8s cubic-bezier(.2, .8, .3, 1); }
+.sp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sp-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.sp-steps b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .25); color: var(--muted); font-size: .75rem; }
+.sp-steps li.is-done b { background: var(--accent); border-color: var(--accent); color: #000; }
+.sp-steps span { display: flex; flex-direction: column; min-width: 0; }
+.sp-steps strong { font-size: .74rem; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-steps small { color: var(--muted); font-size: .7rem; }
+.sp-steps li.is-done small { color: var(--accent); font-weight: 700; }
+.sp-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+.sp-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); }
+.sp-card h4 { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sp-genres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sp-genres li { display: grid; grid-template-columns: 64px 1fr 36px; align-items: center; gap: 8px; font-size: .8rem; }
+.sp-g-track { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .06); }
+.sp-g-track i { display: block; height: 100%; border-radius: 4px; transition: width .8s cubic-bezier(.2, .8, .3, 1); }
+.sp-g-val { color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.sp-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-stats div { padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.sp-stats dt { color: var(--muted); font-size: .7rem; }
+.sp-stats dd { margin: 2px 0 0; font: 800 1.35rem/1.1 "Space Grotesk", Inter, sans-serif; font-variant-numeric: tabular-nums; }
+#sp-artists .sp-none, #sp-artists .sp-more { background: none; border: 0; color: var(--muted); font-weight: 400; padding-left: 0; }
+.style-profile.is-empty .sp-genres, .style-profile.is-empty .sp-stats dd { opacity: .35; }
+@media (max-width: 639px) {
+  .sp-grid { grid-template-columns: 1fr; }
+  .sp-steps { grid-template-columns: 1fr; }
+}
+
 /* Niche or Not (niche.js) */
 .nn { display: flex; flex-direction: column; gap: 12px; }
 .nn[hidden], .nn-list:empty { display: none; }

@@ -182,7 +182,7 @@ export function initNiche({ $, say, saved, onDone }) {
 
 // What you told Niche or Not, on top of your saved taste (or a fresh one).
 export function merge(base, entries) {
-  const out = base ? { ...base } : { favorites: [], known: [], skipped: [], genres: [], disliked: [], questioned: [] };
+  const out = base ? { ...base } : { favorites: [], known: [], skipped: [], genres: [], disliked: [], questioned: [], nicheOnly: true };
   const weights = Object.fromEntries(out.genres || []);
   const questioned = new Set(out.questioned || []);
   const names = new Set([...out.favorites, ...out.known].map((a) => a.name));

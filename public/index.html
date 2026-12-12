@@ -142,6 +142,28 @@
         <span class="quiz-pick" data-quiz="niche"><button class="who-btn nn-btn" type="button" id="nn-start">NICHE OR NOT</button></span>
         <span class="quiz-pick" data-quiz="super"><button class="who-btn ss-btn" type="button" id="ss-start" disabled>SUPER SPECIFIC</button></span>
         <p class="ss-lock" id="ss-lock">Finish another quiz first to unlock this one.</p>
+        <section class="style-profile" id="style-profile" aria-labelledby="sp-title">
+          <div class="sp-head">
+            <h3 id="sp-title">Your style profile</h3>
+            <span class="sp-pct" id="sp-pct">0% complete</span>
+          </div>
+          <div class="sp-bar" role="progressbar" aria-labelledby="sp-title" aria-valuemin="0" aria-valuemax="100" id="sp-progress"><i id="sp-bar"></i></div>
+          <ul class="sp-steps" id="sp-steps"></ul>
+          <div class="sp-grid">
+            <div class="sp-card">
+              <h4>Top genres</h4>
+              <ol class="sp-genres" id="sp-genres"></ol>
+            </div>
+            <div class="sp-card">
+              <h4>So far</h4>
+              <dl class="sp-stats" id="sp-stats"></dl>
+            </div>
+          </div>
+          <div class="sp-card">
+            <h4>Artists you've told me about</h4>
+            <ul class="chips sp-artists" id="sp-artists"></ul>
+          </div>
+        </section>
       </div>
       <div class="who" id="who" hidden>
         <div class="who-nudge" id="who-nudge" role="alertdialog" aria-labelledby="who-nudge-text" hidden>

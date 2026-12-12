@@ -12,6 +12,7 @@ import { buildRecs, coverColor } from './recs.js';
 import { findWeird } from './weird.js';
 import { initSuper } from './super.js';
 import { initNiche } from './niche.js';
+import { renderProfile } from './profile.js';
 
 const $ = (id) => document.getElementById(id);
 const announce = (text) => { $('card-announce').textContent = text; };
@@ -141,7 +142,7 @@ function setMode(mode) {
   $('bubble-style').hidden = !style;
   $('bubble-weird').hidden = !weird;
   if (style && $('who').hidden && $('ss').hidden && $('nn').hidden) $('style-say').textContent = welcome();
-  if (style) superQuiz?.refresh();
+  if (style) { superQuiz?.refresh(); drawProfile(); }
   if (weird) loadWeird();
   if (dir) {
     const content = style ? $('style-panel') : weird ? $('weird-groups') : $('main-groups');
@@ -224,7 +225,7 @@ async function useResult(result, note) {
 }
 
 const sayStyle = (text) => { $('style-say').textContent = text; };
-initWho({ $, say: sayStyle, onDone: (result) => useResult(remember(result), 'Got it.') });
+initWho({ $, say: sayStyle, onDone: (result) => useResult({ ...remember(result), who: true, nicheOnly: false }, 'Got it.') });
 
 // Taking "Who are you?" again doesn't wipe what we already learned: artists you said you
 // know (in either quiz) stay known, dislikes stay, and your old genres still count for half.
@@ -248,9 +249,18 @@ function remember(fresh) {
     unheard: (old.unheard || []).filter((a) => !names.has(a.name) && !out.has(a.genre)),
     questioned: [...out],
     genres: Object.entries(weights).filter(([g]) => !out.has(g)).sort((a, b) => b[1] - a[1]),
-    swipes: old.swipes || 0
+    swipes: old.swipes || 0,
+    niche: old.niche || 0,
+    who: true,
+    nicheOnly: false
   };
 }
+
+// "Your style profile" under the quiz buttons: redrawn whenever the buttons show again
+// (opening the tab, finishing or leaving a quiz), so it's always up to date.
+const drawProfile = () => renderProfile($, savedQuiz());
+new MutationObserver(() => { if (!$('style-start').hidden) drawProfile(); }).observe($('style-start'), { attributes: true, attributeFilter: ['hidden'] });
+drawProfile();
 
 // "Niche or Not": type artists you know that might be niche; say which similar ones you know.
 initNiche({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} niche pick${n === 1 ? '' : 's'} in.`) });
