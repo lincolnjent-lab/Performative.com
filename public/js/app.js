@@ -262,8 +262,8 @@ const drawProfile = () => renderProfile($, savedQuiz());
 new MutationObserver(() => { if (!$('style-start').hidden) drawProfile(); }).observe($('style-start'), { attributes: true, attributeFilter: ['hidden'] });
 drawProfile();
 
-// "Niche or Not": type artists you know that might be niche; say which similar ones you know.
-initNiche({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} niche pick${n === 1 ? '' : 's'} in.`) });
+// "Niche or Not": rapid fire, type artists you know; say which similar ones you know too.
+initNiche({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} artist${n === 1 ? '' : 's'} in.`) });
 
 // "Super Specific": the swipe quiz, unlocked by "Who are you?".
 const superQuiz = initSuper({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} swipes in.`) });

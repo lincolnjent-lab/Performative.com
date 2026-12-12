@@ -906,9 +906,7 @@ footer strong { color: var(--text); }
 .nn-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .nn-name { font-size: 1rem; overflow-wrap: anywhere; }
 .nn-verdict { align-self: flex-start; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: rgba(255, 255, 255, .1); color: var(--muted); }
-.nn-verdict.is-niche { background: #a3e635; color: #000; }
-.nn-verdict.is-kinda { background: #fbbf24; color: #000; }
-.nn-verdict.is-not { background: rgba(255, 255, 255, .14); color: var(--text); }
+.nn-verdict.has-genre { background: color-mix(in srgb, var(--genre) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--genre) 55%, transparent); }
 .nn-row.is-loading .nn-verdict, .nn-row.is-loading .nn-ask { animation: loading 1s ease-in-out infinite alternate; }
 .nn-similar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .nn-ask { width: 100%; color: var(--muted); font-size: .74rem; }

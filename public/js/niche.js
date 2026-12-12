@@ -1,24 +1,16 @@
-// "Niche or Not": type artists you know that might be niche, one at a time.
-// Each one gets a verdict from its fan count (Deezer), and three similar artists show up
-// on the right of it:
+// "Niche or Not": rapid fire. Type every artist you know, one at a time, as fast as you
+// like: each one tells me more about your style. It's not a test of how niche they are.
+// Each one gets its genre, and three similar artists (Deezer) show up on the right of it:
 //   click one       "yes, I know them" (click again to take it back)
 //   No Likey on     the chips shiver; click one and it shatters: never suggested again
 //   left unclicked  you don't know them yet, so they go to the front of your picks
 // Done folds it all into your saved taste (or starts one if there isn't any yet).
 
 import { GENRES, findArtist as fromList, genreFromApple } from './artists.js';
-import { findArtist as onDeezer, related, fans } from './weird.js';
+import { findArtist as onDeezer, related } from './weird.js';
 import { searchApple, squash } from './itunes.js';
 
-const NICHE = 50000;      // fewer fans than this: niche
-const KINDA = 500000;     // fewer than this: kinda niche
-
-export function verdict(count) {
-  if (count == null) return { label: 'Unknown', tone: 'unknown' };
-  if (count < NICHE) return { label: 'Niche', tone: 'niche' };
-  if (count < KINDA) return { label: 'Kinda niche', tone: 'kinda' };
-  return { label: 'Not niche', tone: 'not' };
-}
+const CHEERS = ['Got it.', 'Nice.', 'Noted.', 'Good one.', 'Love that.', 'Keep going.'];
 
 export function initNiche({ $, say, saved, onDone }) {
   const panel = $('nn');
@@ -41,15 +33,16 @@ export function initNiche({ $, say, saved, onDone }) {
     noLikey.hidden = true;
     setNoLikey(false);
     error.hidden = true;
+    done.textContent = 'Done';
     $('style-start').hidden = true;
     panel.hidden = false;
-    say('Niche or Not: show me your deep cuts. Type an artist you think is niche.');
+    say('Niche or Not: rapid fire. Type every artist you know, hit Enter, repeat. Go!');
     input.focus();
   });
 
   $('nn-cancel').addEventListener('click', () => {
     close();
-    say('No worries. Come back with your deep cuts anytime.');
+    say('No worries. Come back and rattle off more artists anytime.');
   });
 
   function close() {
@@ -74,8 +67,9 @@ export function initNiche({ $, say, saved, onDone }) {
     const row = makeRow(entry);
     list.prepend(row);
     done.hidden = false;
+    done.textContent = `Done · ${entries.length}`;
     noLikey.hidden = false;
-    say(`Looking up ${typed}…`);
+    input.focus();
 
     const [genreHit, dz] = await Promise.all([lookUpGenre(typed), onDeezer(typed)]);
     if (genreHit?.name) entry.name = genreHit.name;
@@ -84,32 +78,26 @@ export function initNiche({ $, say, saved, onDone }) {
       entry.name = genreHit?.name || dz.name;
       entry.fans = dz.nb_fan;
       entry.img = dz.picture_medium;
-      // Three similar artists: from the closest dozen or so, the least known ones.
+      // Three similar artists: the closest ones you haven't told me about yet.
       const near = (await related(dz))
-        .slice(0, 15)
         .filter((a) => !used.has(squash(a.name)) && !entries.some((x) => squash(x.name) === squash(a.name)))
-        .sort((a, b) => a.nb_fan - b.nb_fan)
         .slice(0, 3);
       entry.similar = near.map((a) => ({ name: a.name, fans: a.nb_fan, known: false, disliked: false }));
       near.forEach((a) => used.add(squash(a.name)));
     }
     used.add(squash(entry.name));
     fillRow(row, entry);
-    const v = verdict(entry.fans);
-    const lines = {
-      niche: `${entry.name}: only ${fans(entry.fans)}. Certified niche.`,
-      kinda: `${entry.name}: ${fans(entry.fans)}. Kinda niche. Respect.`,
-      not: `${entry.name}: ${fans(entry.fans)}. Not niche, sorry. Still a great pick.`,
-      unknown: `I couldn't find ${entry.name}'s numbers, but I'll remember you like them.`
-    };
-    say(`${lines[v.tone]}${entry.similar.length ? ' Know any of these similar ones?' : ''}`);
+    const n = entries.length;
+    const cheer = `${entry.name}. ${CHEERS[(n - 1) % CHEERS.length]}`;
+    const more = n === 1 ? ' Next one!' : n % 5 === 0 ? ` ${n} artists in. I'm getting your style.` : '';
+    say(`${cheer}${more}${entry.similar.length ? ' Know any of the similar ones?' : ''}`);
   });
 
   function makeRow(entry) {
     const li = document.createElement('li');
     li.className = 'nn-row is-loading';
     li.innerHTML = `
-      <div class="nn-main"><b class="nn-name"></b><span class="nn-verdict">Checking…</span></div>
+      <div class="nn-main"><b class="nn-name"></b><span class="nn-verdict">Looking up…</span></div>
       <div class="nn-similar"><span class="nn-ask">Finding similar artists…</span></div>`;
     li.querySelector('.nn-name').textContent = entry.name;
     return li;
@@ -118,10 +106,10 @@ export function initNiche({ $, say, saved, onDone }) {
   function fillRow(li, entry) {
     li.classList.remove('is-loading');
     li.querySelector('.nn-name').textContent = entry.name;
-    const v = verdict(entry.fans);
     const tag = li.querySelector('.nn-verdict');
-    tag.className = `nn-verdict is-${v.tone}`;
-    tag.textContent = entry.fans == null ? v.label : `${v.label} · ${fans(entry.fans)}`;
+    tag.textContent = entry.genre || 'Added';
+    if (entry.genre) tag.style.setProperty('--genre', GENRES[entry.genre]?.color || 'var(--accent)');
+    tag.classList.toggle('has-genre', Boolean(entry.genre));
     const box = li.querySelector('.nn-similar');
     if (!entry.similar.length) {
       box.innerHTML = '<span class="nn-ask">No similar artists found.</span>';
@@ -133,15 +121,14 @@ export function initNiche({ $, say, saved, onDone }) {
       chip.type = 'button';
       chip.className = 'nn-chip';
       chip.setAttribute('aria-pressed', 'false');
-      chip.innerHTML = '<span class="nn-chip-name"></span><small></small>';
+      chip.innerHTML = '<span class="nn-chip-name"></span>';
       chip.querySelector('.nn-chip-name').textContent = sim.name;
-      chip.querySelector('small').textContent = fans(sim.fans);
       chip.style.setProperty('--shiver-delay', `${-Math.random() * 0.16}s`);
       chip.addEventListener('click', () => {
         if (noLikey.getAttribute('aria-pressed') === 'true') return dislike(chip, sim);
         sim.known = !sim.known;
         chip.setAttribute('aria-pressed', String(sim.known));
-        say(sim.known ? `You know ${sim.name}? Nice, that's a deep one.` : `Okay, ${sim.name} is new to you.`);
+        say(sim.known ? `You know ${sim.name} too. Noted.` : `Okay, ${sim.name} is new to you.`);
       });
       box.append(chip);
     });
@@ -175,7 +162,7 @@ export function initNiche({ $, say, saved, onDone }) {
     const result = merge(saved()?.result, entries);
     const n = entries.length;
     close();
-    say(`Got it: ${n} artist${n === 1 ? '' : 's'} and your niche is noted.`);
+    say(`Got it: ${n} artist${n === 1 ? '' : 's'}. I know your style a lot better now.`);
     onDone(result, n);
   });
 }

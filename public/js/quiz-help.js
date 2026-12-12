@@ -15,12 +15,12 @@ const QUIZZES = {
     ]
   },
   niche: {
-    title: 'NICHE OR NOT · as many as you like',
+    title: 'NICHE OR NOT · rapid fire',
     steps: [
-      'Type an artist you know that could be considered <b>niche</b>, then submit. One at a time.',
-      'I tell you if they\'re <b>niche or not</b>, from how many fans they have.',
+      '<b>Rapid fire:</b> type an artist you know and hit Enter. Then the next. And the next.',
+      'Every name tells me more about <b>your style</b>. No wrong answers.',
       'Three similar artists show up next to them: <b>click the ones you know</b>. <b>No Likey</b> shatters one you can\'t stand.',
-      'Add a few for a deeper look at your style, then press <b>Done</b>.'
+      'Add as many as you can think of, then press <b>Done</b>.'
     ]
   },
   super: {
