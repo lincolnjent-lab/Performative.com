@@ -139,8 +139,9 @@
     <section class="style-panel" id="style-panel" aria-label="Know your style" hidden>
       <div class="style-start" id="style-start">
         <span class="quiz-pick" data-quiz="who"><button class="who-btn" type="button" id="who-start">WHO ARE YOU?</button></span>
+        <span class="quiz-pick" data-quiz="niche"><button class="who-btn nn-btn" type="button" id="nn-start">NICHE OR NOT</button></span>
         <span class="quiz-pick" data-quiz="super"><button class="who-btn ss-btn" type="button" id="ss-start" disabled>SUPER SPECIFIC</button></span>
-        <p class="ss-lock" id="ss-lock">Finish WHO ARE YOU? to unlock this one.</p>
+        <p class="ss-lock" id="ss-lock">Finish another quiz first to unlock this one.</p>
       </div>
       <div class="who" id="who" hidden>
         <div class="who-nudge" id="who-nudge" role="alertdialog" aria-labelledby="who-nudge-text" hidden>
@@ -173,6 +174,21 @@
           </div>
         </div>
         <button class="who-cancel" type="button" id="who-cancel">Cancel</button>
+      </div>
+      <div class="nn" id="nn" hidden>
+        <h2 class="who-title">Niche or Not</h2>
+        <p class="nn-intro">Type a few artists you know that could be considered <strong>niche</strong>, one at a time. I'll tell you if they're niche or not, then show three similar artists: click the ones you know. The more you add, the deeper I understand your style.</p>
+        <form class="nn-form" id="nn-form" autocomplete="off">
+          <input type="text" id="nn-input" aria-label="An artist you know" placeholder="An artist you think is niche" maxlength="80">
+          <button class="btn-solid" type="submit">Submit</button>
+        </form>
+        <p class="error" id="nn-error" role="alert" hidden></p>
+        <ul class="nn-list" id="nn-list"></ul>
+        <div class="who-actions">
+          <button class="btn-solid" type="button" id="nn-done" hidden>Done</button>
+          <button class="no-likey" type="button" id="nn-nolikey" aria-pressed="false" hidden>No Likey</button>
+        </div>
+        <button class="who-cancel" type="button" id="nn-cancel">Cancel</button>
       </div>
       <div class="ss" id="ss" hidden>
         <div class="ss-rules" id="ss-rules">

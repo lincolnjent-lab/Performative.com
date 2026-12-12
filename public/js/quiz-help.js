@@ -13,6 +13,15 @@ const QUIZZES = {
       'Your songs on <b>Play it safe</b> are rebuilt around your answers.'
     ]
   },
+  niche: {
+    title: 'NICHE OR NOT · as many as you like',
+    steps: [
+      'Type an artist you know that could be considered <b>niche</b>, then submit. One at a time.',
+      'I tell you if they\'re <b>niche or not</b>, from how many fans they have.',
+      'Three similar artists show up next to them: <b>click the ones you know</b>. <b>No Likey</b> shatters one you can\'t stand.',
+      'Add a few for a deeper look at your style, then press <b>Done</b>.'
+    ]
+  },
   super: {
     title: 'SUPER SPECIFIC · as long as you like',
     steps: [
@@ -21,7 +30,7 @@ const QUIZZES = {
       'Every swipe is saved as you go, so stop whenever you like.',
       'Press <b>I\'m done</b> and your picks get sharper.'
     ],
-    locked: 'Unlocks once you finish <b>WHO ARE YOU?</b>'
+    locked: 'Unlocks once you finish <b>WHO ARE YOU?</b> or <b>NICHE OR NOT</b>'
   }
 };
 

@@ -523,10 +523,11 @@ a.back-btn { text-decoration: none; text-align: center; }
 .artist { display: block; color: var(--muted); font-size: .78rem; }
 /* Know your style: the two quiz buttons */
 /* Two quizzes side by side, each half the width */
-.style-start { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.style-start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .quiz-pick { display: flex; min-width: 0; }
-.quiz-pick .who-btn { flex: 1; min-width: 0; font-size: clamp(.95rem, 3.6vw, 1.2rem); padding: 6px 8px; }
-.style-start .ss-lock { grid-column: 2; margin-top: -4px; font-size: .74rem; }
+.quiz-pick .who-btn { flex: 1; min-width: 0; font-size: clamp(.8rem, 3.2vw, 1.15rem); padding: 6px 8px; line-height: 1.1; }
+#nn-start.nn-btn { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
+.style-start .ss-lock { grid-column: 3; margin-top: -4px; font-size: .74rem; }
 .style-start[hidden] { display: none; }
 #ss-start.ss-btn { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .who-btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
@@ -799,7 +800,7 @@ footer strong { color: var(--text); }
 .style-panel { display: flex; flex-direction: column; gap: 12px; }
 .style-panel[hidden] { display: none; }
 /* Before the quiz opens, the button is the whole panel: full width, slim */
-:root .style-panel:has(> #who[hidden]):has(> #ss[hidden]) { padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root .style-panel:has(> #who[hidden]):has(> #ss[hidden]):has(> #nn[hidden]) { padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .generate:disabled { opacity: .45; cursor: not-allowed; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -858,6 +859,38 @@ footer strong { color: var(--text); }
 .upload-dialog::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(3px); }
 .upload-dialog[open] { animation: help-pop .25s cubic-bezier(.3, .7, .3, 1.2); }
 @keyframes help-pop { from { opacity: 0; transform: scale(.94); } }
+/* Niche or Not (niche.js) */
+.nn { display: flex; flex-direction: column; gap: 12px; }
+.nn[hidden], .nn-list:empty { display: none; }
+.nn-intro { margin: 0; color: var(--text-2); font-size: .88rem; line-height: 1.45; }
+.nn-form { display: flex; gap: 8px; }
+.nn-form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(255, 255, 255, .05); color: inherit; font: inherit; }
+.nn-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nn-row { display: grid; grid-template-columns: minmax(130px, 1fr) 2.2fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); animation: tab-item .4s cubic-bezier(.2, .8, .3, 1) both; }
+@media (max-width: 639px) { .nn-row { grid-template-columns: 1fr; gap: 8px; } }
+.nn-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nn-name { font-size: 1rem; overflow-wrap: anywhere; }
+.nn-verdict { align-self: flex-start; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: rgba(255, 255, 255, .1); color: var(--muted); }
+.nn-verdict.is-niche { background: #a3e635; color: #000; }
+.nn-verdict.is-kinda { background: #fbbf24; color: #000; }
+.nn-verdict.is-not { background: rgba(255, 255, 255, .14); color: var(--text); }
+.nn-row.is-loading .nn-verdict, .nn-row.is-loading .nn-ask { animation: loading 1s ease-in-out infinite alternate; }
+.nn-similar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nn-ask { width: 100%; color: var(--muted); font-size: .74rem; }
+.nn-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: .82rem; text-align: left; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .15s ease; }
+.nn-chip small { color: var(--muted); font-size: .68rem; }
+.nn-chip:hover { background: rgba(255, 255, 255, .07); }
+.nn-chip:active { transform: scale(.96); }
+.nn-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #000; }
+.nn-chip[aria-pressed="true"] small { color: rgba(0, 0, 0, .65); }
+.nn-chip[aria-pressed="true"] .nn-chip-name::before { content: "✓ "; }
+.nn.is-nolikey .nn-chip:not(.is-gone) { animation: shiver .16s linear infinite alternate; animation-delay: var(--shiver-delay, 0s); border-color: rgba(255, 77, 77, .6); cursor: crosshair; }
+.nn-chip.is-gone { visibility: hidden; }
+.shards.is-chip i { border-radius: 12px; }
+#nn-done[hidden], #nn-nolikey[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .nn-row, .nn.is-nolikey .nn-chip { animation: none; } }
+
 /* Switching tabs (app.js slideIn) */
 .tab-in { animation: tab-in .45s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes tab-in { from { opacity: 0; transform: translateX(var(--from, 20px)); } }

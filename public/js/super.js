@@ -1,5 +1,5 @@
 // "Super Specific": a swipe quiz that sharpens the results of "Who are you?".
-// It unlocks once that quiz is done, and shows one artist at a time:
+// It unlocks once that quiz (or Niche or Not) is done, and shows one artist at a time:
 //   right  I know them          (their genre counts for more)
 //          The point is finding who you HAVE listened to, so after this the well-known
 //          artists like them come up next, and that genre comes up more for a few cards.

@@ -11,6 +11,7 @@ import { initDots } from './dots.js';
 import { buildRecs, coverColor } from './recs.js';
 import { findWeird } from './weird.js';
 import { initSuper } from './super.js';
+import { initNiche } from './niche.js';
 
 const $ = (id) => document.getElementById(id);
 const announce = (text) => { $('card-announce').textContent = text; };
@@ -139,7 +140,7 @@ function setMode(mode) {
   $('bubble-taste').hidden = style || weird;
   $('bubble-style').hidden = !style;
   $('bubble-weird').hidden = !weird;
-  if (style && $('who').hidden && $('ss').hidden) $('style-say').textContent = welcome();
+  if (style && $('who').hidden && $('ss').hidden && $('nn').hidden) $('style-say').textContent = welcome();
   if (style) superQuiz?.refresh();
   if (weird) loadWeird();
   if (dir) {
@@ -250,6 +251,9 @@ function remember(fresh) {
     swipes: old.swipes || 0
   };
 }
+
+// "Niche or Not": type artists you know that might be niche; say which similar ones you know.
+initNiche({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} niche pick${n === 1 ? '' : 's'} in.`) });
 
 // "Super Specific": the swipe quiz, unlocked by "Who are you?".
 const superQuiz = initSuper({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} swipes in.`) });
