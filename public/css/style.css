@@ -522,7 +522,11 @@ a.back-btn { text-decoration: none; text-align: center; }
 @keyframes loading { to { opacity: .35; } }
 .artist { display: block; color: var(--muted); font-size: .78rem; }
 /* Know your style: the two quiz buttons */
-.style-start { display: flex; flex-direction: column; gap: 10px; }
+/* Two quizzes side by side, each half the width */
+.style-start { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiz-pick { display: flex; min-width: 0; }
+.quiz-pick .who-btn { flex: 1; min-width: 0; font-size: clamp(.95rem, 3.6vw, 1.2rem); padding: 6px 8px; }
+.style-start .ss-lock { grid-column: 2; margin-top: -4px; font-size: .74rem; }
 .style-start[hidden] { display: none; }
 #ss-start.ss-btn { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .who-btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
@@ -837,6 +841,8 @@ footer strong { color: var(--text); }
 }
 @keyframes help-in { from { opacity: 0; transform: translateY(-4px); } }
 .help-title { margin: 0 0 8px; font-weight: 800; font-size: .95rem; }
+.help-lock { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .1); color: var(--text-2); }
+.help-lock b { color: var(--accent); }
 .upload-help ol, .upload-dialog ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); line-height: 1.4; }
 .upload-help a, .upload-dialog a { color: var(--accent); font-weight: 700; }
 .upload-help b, .upload-dialog b { color: var(--text); }

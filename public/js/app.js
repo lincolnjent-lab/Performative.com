@@ -6,6 +6,7 @@ import { initCards } from './cards.js';
 import { initBoombox } from './boombox.js';
 import { initWho, describeWho, welcome } from './who.js';
 import { initUploadHelp } from './upload-help.js';
+import { initQuizHelp } from './quiz-help.js';
 import { initDots } from './dots.js';
 import { buildRecs, coverColor } from './recs.js';
 import { findWeird } from './weird.js';
@@ -23,6 +24,7 @@ let profile = null; // kept for the recommendation step
 // The upload buttons explain how to get your history first (a pop-up, or on a phone a
 // small window that then asks whether to pick the file).
 initUploadHelp({ pick: () => fileInput.click() });
+initQuizHelp(); // the same kind of pop-up for the two quizzes
 
 // Spotify splits its history into several files (StreamingHistory_music_0.json, _1.json…),
 // so more than one file can be picked at once; their plays are combined.
