@@ -25,7 +25,13 @@
         </div>
         <h1>Performative<span>.com</span></h1>
       </div>
-      <button class="btn-outline" type="button" id="about-open" aria-haspopup="dialog">Who made this?</button>
+      <div class="about-wrap">
+        <button class="btn-outline about-btn" type="button" id="about-open" aria-expanded="false" aria-controls="about">Who made this? <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <div class="about-drop" id="about" role="region" aria-labelledby="about-open">
+          <p>A Business Management Information Systems student was fed up with relistening to the same songs over and over again til he got sick of them. The creator does not affiliate himself with the "performative" stereotype, but thought it'd be a funny name for a niche music finder. Support small creators.</p>
+          <p class="about-sign">-lincoln jent</p>
+        </div>
+      </div>
     </header>
 
     <section class="host" aria-label="Your guide">
@@ -321,11 +327,5 @@
   </footer>
 
   <script type="module" src="js/app.js"></script>
-  <dialog class="upload-dialog about-dialog" id="about" aria-labelledby="about-title">
-    <p class="help-title" id="about-title">Who made this?</p>
-    <p>A Business Management Information Systems student was fed up with relistening to the same songs over and over again til he got sick of them. The creator does not affiliate himself with the "performative" stereotype, but thought it'd be a funny name for a niche music finder. Support small creators.</p>
-    <p class="about-sign">-lincoln jent</p>
-    <div class="help-actions"><button type="button" class="btn-solid" id="about-close">Got it</button></div>
-  </dialog>
 </body>
 </html>

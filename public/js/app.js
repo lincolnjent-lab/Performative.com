@@ -26,11 +26,15 @@ let profile = null; // kept for the recommendation step
 initUploadHelp({ pick: () => fileInput.click() });
 initQuizHelp(); // the same kind of pop-up for the two quizzes
 
-// "Who made this?": a few words from the creator.
-const about = $('about');
-$('about-open').addEventListener('click', () => about.showModal());
-$('about-close').addEventListener('click', () => about.close());
-about.addEventListener('click', (e) => { if (e.target === about) about.close(); }); // click outside to close
+// "Who made this?": a few words from the creator, in a drop-down under the button.
+const aboutBtn = $('about-open');
+const setAbout = (open) => {
+  aboutBtn.setAttribute('aria-expanded', String(open));
+  $('about').classList.toggle('is-open', open);
+};
+aboutBtn.addEventListener('click', () => setAbout(aboutBtn.getAttribute('aria-expanded') !== 'true'));
+document.addEventListener('click', (e) => { if (!e.target.closest('.about-wrap')) setAbout(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setAbout(false); });
 
 // Spotify splits its history into several files (StreamingHistory_music_0.json, _1.json…),
 // so more than one file can be picked at once; their plays are combined.
@@ -105,7 +109,26 @@ const mascot = initMascot({ guy: $('guy'), track: $('track'), bubble: $('bubble'
 onServiceChange(() => mascot.moveTo(dialButtons.find((b) => b.getAttribute('aria-pressed') === 'true') || dialButtons[0], false));
 
 // Modes: "songs" (Play it safe), "style" (Know your style) and "weird" (Get weird).
+const ORDER = { songs: 0, style: 1, weird: 2 };
+let currentMode = 'songs';
+
+// Switching tabs: the new tab's content glides in from the side of the tab you picked
+// (from the right when moving right along the dial), its cards following one by one.
+function slideIn(els, dir) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  els.filter(Boolean).forEach((el) => {
+    el.classList.remove('tab-in');
+    el.style.setProperty('--from', `${dir * 26}px`);
+    el.querySelectorAll('.card, .quiz-pick').forEach((c, i) => c.style.setProperty('--i', i));
+    void el.offsetWidth; // restart the animation
+    el.classList.add('tab-in');
+    clearTimeout(el.tabTimer);
+    el.tabTimer = setTimeout(() => el.classList.remove('tab-in'), 1400); // after the last card lands
+  });
+}
+
 function setMode(mode) {
+  const dir = Math.sign(ORDER[mode] - ORDER[currentMode]);
   const style = mode === 'style';
   const weird = mode === 'weird';
   $('songs-area').hidden = style;
@@ -119,6 +142,12 @@ function setMode(mode) {
   if (style && $('who').hidden && $('ss').hidden) $('style-say').textContent = welcome();
   if (style) superQuiz?.refresh();
   if (weird) loadWeird();
+  if (dir) {
+    const content = style ? $('style-panel') : weird ? $('weird-groups') : $('main-groups');
+    const bubble = style ? $('bubble-style') : weird ? $('bubble-weird') : $('bubble-taste');
+    slideIn([content, bubble, style ? null : $('songs-label')], dir);
+  }
+  currentMode = mode;
   // Code can change the mode too (the quiz, an upload): keep the dial in step.
   const pressed = dialButtons.find((b) => b.getAttribute('aria-pressed') === 'true');
   if (pressed?.dataset.mode !== mode) press(dialButtons.find((b) => b.dataset.mode === mode) || dialButtons[0]);
