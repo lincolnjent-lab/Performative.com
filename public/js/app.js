@@ -26,6 +26,12 @@ let profile = null; // kept for the recommendation step
 initUploadHelp({ pick: () => fileInput.click() });
 initQuizHelp(); // the same kind of pop-up for the two quizzes
 
+// "Who made this?": a few words from the creator.
+const about = $('about');
+$('about-open').addEventListener('click', () => about.showModal());
+$('about-close').addEventListener('click', () => about.close());
+about.addEventListener('click', (e) => { if (e.target === about) about.close(); }); // click outside to close
+
 // Spotify splits its history into several files (StreamingHistory_music_0.json, _1.json…),
 // so more than one file can be picked at once; their plays are combined.
 fileInput.addEventListener('change', async () => {

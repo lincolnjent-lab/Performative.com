@@ -858,6 +858,9 @@ footer strong { color: var(--text); }
 .upload-dialog::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(3px); }
 .upload-dialog[open] { animation: help-pop .25s cubic-bezier(.3, .7, .3, 1.2); }
 @keyframes help-pop { from { opacity: 0; transform: scale(.94); } }
+.about-dialog p { margin: 0 0 10px; line-height: 1.5; color: var(--text-2); }
+.about-dialog .help-title { color: var(--text); }
+.about-dialog .about-sign { color: var(--accent); font-weight: 700; font-style: italic; }
 .help-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 
 /* ---- Apple Music background dots (dots.js) ---- */
