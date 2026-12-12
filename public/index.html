@@ -62,36 +62,33 @@
         <button class="guy" id="guy" type="button" aria-label="Poke the cassette guy">
           <div class="guy-body">
               <svg class="form-cassette" viewBox="0 0 120 100" aria-hidden="true">
-                <rect x="6" y="6" width="108" height="80" rx="11" fill="#161616"></rect>
-                <circle cx="52" cy="13" r="3" fill="#2c2c2c"></circle>
-                <circle cx="68" cy="13" r="3" fill="#2c2c2c"></circle>
-                <path d="M12 16 H33 L41 31 V78 H12 Z" fill="#f2e7c3"></path>
-                <path d="M108 16 H87 L79 31 V78 H108 Z" fill="#f2e7c3"></path>
-                <g class="g-reel"><circle cx="21" cy="25" r="5.5" fill="#e8594f"></circle><path d="M21 20.5 V25 M21 25 L17.1 27.25 M21 25 L24.9 27.25" stroke="#f2e7c3" stroke-width="1.4" stroke-linecap="round"></path><circle cx="21" cy="25" r="1.4" fill="#f2e7c3"></circle></g>
-                <rect x="15" y="36" width="20" height="6" rx="1.5" fill="#e8594f"></rect>
-                <circle cx="20" cy="39" r="1.6" fill="#2bb5c4"></circle>
-                <rect x="15" y="48" width="20" height="4" rx="1" fill="#161616"></rect>
-                <rect x="15" y="58" width="22" height="14" rx="1.5" fill="#e8594f"></rect>
-                <path d="M16 62 h18 M16 67 h14" stroke="#f2e7c3" stroke-width="1.4"></path>
-                <rect x="30" y="66" width="5" height="3" fill="#2bb5c4"></rect>
-                <g class="g-reel"><circle cx="99" cy="25" r="5.5" fill="#e8594f"></circle><path d="M99 20.5 V25 M99 25 L95.1 27.25 M99 25 L102.9 27.25" stroke="#f2e7c3" stroke-width="1.4" stroke-linecap="round"></path><circle cx="99" cy="25" r="1.4" fill="#f2e7c3"></circle></g>
-                <rect x="85" y="36" width="20" height="6" rx="1.5" fill="#e8594f"></rect>
-                <circle cx="100" cy="39" r="1.6" fill="#2bb5c4"></circle>
-                <rect x="85" y="48" width="20" height="4" rx="1" fill="#161616"></rect>
-                <rect x="83" y="58" width="22" height="14" rx="1.5" fill="#e8594f"></rect>
-                <path d="M86 62 h18 M90 67 h14" stroke="#f2e7c3" stroke-width="1.4"></path>
-                <rect x="85" y="66" width="5" height="3" fill="#2bb5c4"></rect>
-                <path d="M38 19 H82 L90 32 V60 L72 80 H48 L30 60 V32 Z" fill="#e9b92d"></path>
-                <path d="M44 24 H76 M38 34 L44 24 M82 34 L76 24" stroke="#c8961a" stroke-width="1.5" fill="none"></path>
-                <path class="g-flush" d="M38 19 H82 L90 32 V60 L72 80 H48 L30 60 V32 Z" fill="#e8402f"></path>
-                <path class="g-brow" d="M40 35 L54 40 M80 35 L66 40" stroke="#161616" stroke-width="3.2" stroke-linecap="round"></path>
-                <g class="g-eye"><ellipse cx="48" cy="45" rx="4.2" ry="5.6" fill="#161616"></ellipse><circle cx="49.6" cy="42.8" r="1.5" fill="#fff"></circle></g>
-                <g class="g-eye"><ellipse cx="72" cy="45" rx="4.2" ry="5.6" fill="#161616"></ellipse><circle cx="73.6" cy="42.8" r="1.5" fill="#fff"></circle></g>
-                <path class="g-smile" d="M53 58 Q60 64 67 58" stroke="#161616" stroke-width="2.5" fill="none" stroke-linecap="round"></path>
-                <g class="g-grit"><rect x="51" y="56" width="18" height="8" rx="2.5" fill="#fff" stroke="#161616" stroke-width="2"></rect><path d="M51 60 H69 M57 56 V64 M63 56 V64" stroke="#161616" stroke-width="1.2"></path></g>
-                <g class="g-steam"><circle cx="22" cy="2" r="4"></circle><circle cx="98" cy="2" r="4"></circle><circle cx="16" cy="-6" r="3"></circle><circle cx="104" cy="-6" r="3"></circle></g>
-                <circle cx="37" cy="54" r="3.2" fill="#e8594f" opacity=".55"></circle>
-                <circle cx="83" cy="54" r="3.2" fill="#e8594f" opacity=".55"></circle>
+                <!-- No face: he shows how he feels with his whole body, his tape window and steam. -->
+                <g class="c-all">
+                  <path class="g-spill" pathLength="1" d="M60 84 C57 90 64 93 60 98 C56 103 63 106 61 111" fill="none" stroke="#4a2f20" stroke-width="2.4" stroke-linecap="round"></path>
+                  <rect x="5" y="12" width="110" height="74" rx="9" fill="#1c1c1e"></rect>
+                  <rect class="g-flush" x="5" y="12" width="110" height="74" rx="9" fill="#e8402f"></rect>
+                  <circle cx="11" cy="18" r="2" fill="#3a3a3d"></circle>
+                  <circle cx="109" cy="18" r="2" fill="#3a3a3d"></circle>
+                  <circle cx="11" cy="80" r="2" fill="#3a3a3d"></circle>
+                  <circle cx="109" cy="80" r="2" fill="#3a3a3d"></circle>
+                  <rect x="15" y="17" width="90" height="52" rx="4" fill="#f2e7c3"></rect>
+                  <path d="M15 21 a4 4 0 0 1 4 -4 H101 a4 4 0 0 1 4 4 V26 H15 Z" fill="#e8594f"></path>
+                  <rect x="15" y="26" width="90" height="2.4" fill="#2bb5c4"></rect>
+                  <rect x="19" y="20" width="6" height="4" rx="1" fill="#f2e7c3"></rect>
+                  <path d="M22 64 q5 -3 10 0 t10 0 t10 0 M72 64 h14 M90 64 h8" stroke="#9a8f74" stroke-width="1.3" fill="none" stroke-linecap="round"></path>
+                  <rect x="28" y="33" width="64" height="24" rx="12" fill="#0e0e10"></rect>
+                  <circle cx="44" cy="45" r="9.5" fill="#4a2f20"></circle>
+                  <circle cx="76" cy="45" r="7" fill="#4a2f20"></circle>
+                  <g class="g-reel"><circle cx="44" cy="45" r="5.2" fill="#f2e7c3"></circle><circle cx="44" cy="45" r="2.1" fill="#0e0e10"></circle><path d="M44 39.8 v2 M48.5 47.6 l-1.7 -1 M39.5 47.6 l1.7 -1" stroke="#0e0e10" stroke-width="1.6" stroke-linecap="round"></path></g>
+                  <g class="g-reel"><circle cx="76" cy="45" r="5.2" fill="#f2e7c3"></circle><circle cx="76" cy="45" r="2.1" fill="#0e0e10"></circle><path d="M76 39.8 v2 M80.5 47.6 l-1.7 -1 M71.5 47.6 l1.7 -1" stroke="#0e0e10" stroke-width="1.6" stroke-linecap="round"></path></g>
+                  <path class="c-lid" d="M27 32 H93 V42 L60 48.5 L27 42 Z" fill="#f2e7c3"></path>
+                  <path d="M28 86 L34 73 H86 L92 86 Z" fill="#2a2a2d"></path>
+                  <circle cx="42" cy="80" r="2.6" fill="#0e0e10"></circle>
+                  <circle cx="78" cy="80" r="2.6" fill="#0e0e10"></circle>
+                  <rect x="54.5" y="78" width="3.5" height="4.5" rx="1" fill="#0e0e10"></rect>
+                  <rect x="62" y="78" width="3.5" height="4.5" rx="1" fill="#0e0e10"></rect>
+                  <g class="g-steam"><circle cx="16" cy="8" r="4"></circle><circle cx="104" cy="8" r="4"></circle><circle cx="26" cy="5" r="3"></circle><circle cx="94" cy="5" r="3"></circle><circle class="p-big" cx="10" cy="2" r="5"></circle><circle class="p-big" cx="110" cy="2" r="5"></circle><circle class="p-big" cx="60" cy="4" r="4.5"></circle></g>
+                </g>
               </svg>
               <svg class="form-record" viewBox="0 0 120 100" aria-hidden="true">
                 <rect x="6" y="6" width="108" height="80" rx="11" fill="#161616"></rect>

@@ -1,5 +1,6 @@
 // The cassette guide: slides along the track to sit under whichever dial option
 // the cursor (or keyboard focus) is on, and the speech-bubble tail follows him.
+// He has no face: he shows how he feels with his body, his tape window and steam.
 // Poke him and he gets angry, angrier the more you keep at it.
 // His reels (or his record, in Spotify mode) turn slowly all the time and speed up
 // while the cursor is on him or on the dial buttons under him.
@@ -35,9 +36,16 @@ export function initMascot({ guy, track, bubble, dial }) {
   guy.addEventListener('click', () => {
     anger = Math.min(anger + 1, 4);
     guy.style.setProperty('--anger', anger);
+    guy.dataset.anger = anger;
     guy.classList.add('is-angry');
+    target = -(300 + 220 * anger); // reels spin backwards, faster the angrier he gets
     clearTimeout(calmTimer);
-    calmTimer = setTimeout(() => { anger = 0; guy.classList.remove('is-angry'); }, 1300);
+    calmTimer = setTimeout(() => {
+      anger = 0;
+      delete guy.dataset.anger;
+      guy.classList.remove('is-angry');
+      target = guy.classList.contains('is-revved') ? FAST : SLOW;
+    }, 1300);
   });
 
   // Spinning: the speed eases toward its target so the reels wind up and wind down smoothly.
