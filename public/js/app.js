@@ -128,6 +128,13 @@ function press(btn) {
   dialButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
 }
 
+// "Take a quiz" (next to Upload export): straight to Know your style.
+$('take-quiz').addEventListener('click', () => {
+  setMode('style');
+  mascot.settle();
+  $('dial').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
 dialButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     press(btn);
