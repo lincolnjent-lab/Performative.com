@@ -55,9 +55,7 @@ export function renderProfile($, saved) {
 
   const stats = [
     ['Artists you know', r ? (r.favorites?.length || 0) + (r.known?.length || 0) : 0],
-    ['To discover', r?.unheard?.length || 0],
     ['Artists you like', r?.liked?.length || 0],
-    ['Niche picks', r?.niche || 0],
     ['Not for you', r?.disliked?.length || 0],
     ['Swipes', r?.swipes || 0]
   ];
