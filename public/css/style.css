@@ -149,7 +149,7 @@ h1 span { color: var(--accent); }
    hover   perks up, stands a little taller, reels whir
    poked   tenses into a crouch and shakes, his tape window narrows into a glare,
            his shell heats up red, the reels spin backwards and steam blasts out
-           (more with every poke); at the angriest he starts spitting out tape. */
+           (more with every poke). */
 .form-cassette .c-all { transform-box: view-box; transform-origin: 60px 86px; animation: breathe 3.6s ease-in-out infinite; transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes breathe { 50% { scale: 1 1.025; } }
 .guy.is-revved .form-cassette .c-all { transform: translateY(-2px) scale(1.02, 1.04); }
@@ -168,8 +168,7 @@ h1 span { color: var(--accent); }
 }
 .form-cassette .g-steam .p-big { display: none; }
 .guy[data-anger="3"] .form-cassette .g-steam .p-big, .guy[data-anger="4"] .form-cassette .g-steam .p-big { display: inline; }
-.form-cassette .g-spill { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .5s ease; }
-.guy[data-anger="4"] .form-cassette .g-spill { stroke-dashoffset: 0; }
+
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .chips li {
   border-radius: 999px;
