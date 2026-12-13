@@ -186,6 +186,8 @@ function makeCard(first, pool, announce, group) {
     apple() {
       // It's a real link, so the browser (or the app) takes it from here.
       announce(`Opening ${song.title} in ${getService() === 'spotify' ? 'Spotify' : 'Apple Music'}.`);
+      // Then the card turns back over, so it's ready when you come back.
+      setTimeout(() => { if (isFlipped()) turn(); }, 250);
     },
     async like(btn) {
       if (card.classList.contains('is-saving')) return;
