@@ -6,9 +6,7 @@ import { linkNow, findLink } from './links.js';
 import { fans } from './weird.js';
 
 // Song cards: click to flip toward the side you clicked. Real songs have a play button
-// in the middle of the cover for their 30-second preview. "Open in …" works on one press;
-// on a computer the other two buttons only fire on the third press (a little bar fills up
-// with each press); on a phone every button works on one press.
+// in the middle of the cover for their 30-second preview. Every button works on one press.
 // Hovering, focusing or playing a song sends a "song-focus" event so the guide can say why it was picked.
 //   Open in Apple    opens the song in Apple Music (or an Apple Music search if it isn't found);
 //                    in Spotify mode it's "Open in Spotify" and opens a Spotify search for the song
@@ -16,8 +14,6 @@ import { fans } from './weird.js';
 //   Something Else   rejects the artist and swaps in a song by a different artist
 
 const STORE = 'freshfinds-feedback-v2';
-const PRESSES = 3; // for Already heard it and Something Else, on computers
-const phone = window.matchMedia('(pointer: coarse), (max-width: 639px)');
 const state = Object.assign({ heard: [], rejected: [] }, JSON.parse(localStorage.getItem(STORE) || '{}'));
 const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 const keyOf = (s) => `${s.artist}|${s.title}`.toLowerCase();
@@ -200,22 +196,11 @@ function makeCard(first, pool, announce) {
   };
 
   back.querySelectorAll('.back-btn').forEach((btn) => {
-    let count = 0;
-    let idle;
-    const segs = btn.querySelectorAll('.press-bar i');
-    const fill = () => segs.forEach((seg, i) => seg.classList.toggle('on', i < count));
     btn.addEventListener('click', () => {
-      // Opening a song is always one press, and on a phone so is everything else.
-      if (btn.dataset.act === 'apple' || phone.matches) return acts[btn.dataset.act](btn);
-      count += 1;
-      fill();
-      clearTimeout(idle);
-      if (count < PRESSES) {
-        idle = setTimeout(() => { count = 0; fill(); }, 2500); // stop pressing and it drains
-        return;
+      if (btn.dataset.act !== 'apple') {
+        btn.classList.add('is-go');
+        setTimeout(() => btn.classList.remove('is-go'), 350);
       }
-      btn.classList.add('is-go');
-      setTimeout(() => { count = 0; fill(); btn.classList.remove('is-go'); }, 350);
       acts[btn.dataset.act](btn);
     });
   });
@@ -227,9 +212,7 @@ function action(act, label) {
   if (act === 'apple') {
     return `<a class="back-btn" data-act="${act}" href="#" target="_blank" rel="noopener"><span class="back-label">${label}</span></a>`;
   }
-  return `<button class="back-btn" type="button" data-act="${act}"${phone.matches ? '' : ` aria-label="${label} (press 3 times)"`}>
-    <span class="back-label">${label}</span><span class="press-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-  </button>`;
+  return `<button class="back-btn" type="button" data-act="${act}"><span class="back-label">${label}</span></button>`;
 }
 
 function flash(btn, text) {
