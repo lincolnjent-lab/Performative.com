@@ -1,10 +1,12 @@
 import { setBaseAccent } from './accent.js';
 import { preview, forget } from './player.js';
 
-// The rarest find: a dusty boombox. One click pops the dust off with a boom, reveals
-// the song and, for real songs, plays its 30-second preview. Click again to pause or play.
+// The rarest find: a dusty boombox that takes 3 clicks to clean off.
+// Each click squashes and stretches it a bit harder and blows away more dust; the 3rd
+// pops the last of the dust off with a boom and reveals the song
+// and, for real songs, plays its 30-second preview. Click again to pause or play.
 
-const CLICKS = 1;
+const CLICKS = 3;
 
 export function initBoombox({ boombox, song, $, announce }) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,9 +28,10 @@ export function initBoombox({ boombox, song, $, announce }) {
     }
   }
   load(song);
-  boombox.setAttribute('aria-label', 'A dusty boombox. Click to blow off the dust and reveal your rarest find.');
+  boombox.setAttribute('aria-label', 'A dusty boombox. Click 3 times to blow off the dust and reveal your rarest find.');
 
-  // One click: boom.
+  // Each click hits harder: the box squashes and stretches further and stays a little
+  // more swollen, more dust flies, the thump gets louder. The 3rd click: boom.
   boombox.addEventListener('click', () => {
     if (clicks >= CLICKS) {
       playing(!boombox.classList.contains('is-playing')); // after the reveal, click to pause or play
@@ -37,7 +40,7 @@ export function initBoombox({ boombox, song, $, announce }) {
     clicks += 1;
     const left = CLICKS - clicks;
     boombox.style.setProperty('--k', clicks);
-    boombox.classList.add('webs-gone');
+    if (clicks >= 2) boombox.classList.add('webs-gone');
     boombox.classList.toggle('is-straining', clicks >= 2 && left > 0); // it starts to tremble
     thump(clicks);
     if (left > 0) {

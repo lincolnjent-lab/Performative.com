@@ -76,6 +76,30 @@ export async function buildRecs({ favorites, known, skipped = [], genres, dislik
   return { main, rare, rarest };
 }
 
+// More songs when a row runs out: more by one artist, or new artists from the same genres.
+// `avoid` is every artist already used or rejected in that row.
+export async function moreSongs({ artist, genre, genres = [], avoid = [], known = [], disliked = [], questioned = [] }) {
+  if (artist) {
+    const songs = await topSongs(artist, 25);
+    return songs.map((s) => ({ ...s, genre, why: `More from ${artist}, since you already know them.` }));
+  }
+  const skip = new Set([...avoid, ...known, ...disliked].map(squash));
+  const pool = (genres.length ? genres : ['Pop', 'Indie', 'R&B', 'Hip-Hop']).filter((g) => GENRES[g] && !questioned.includes(g));
+  const fresh = pool.flatMap((g) => GENRES[g].artists.filter((n) => !skip.has(squash(n))).map((name) => ({ name, genre: g })));
+  // A few new artists, spread over the genres, picked at random so it's never the same twice.
+  const picks = [];
+  for (const g of shuffleList(pool)) {
+    const here = shuffleList(fresh.filter((a) => a.genre === g));
+    if (here[0] && picks.length < 3) picks.push(here[0]);
+  }
+  shuffleList(fresh).forEach((a) => { if (picks.length < 3 && !picks.includes(a)) picks.push(a); });
+  return songsFor(picks, (a, s) => ({ ...s, why: `New to your ${a.genre} picks: more like what you're into.` }));
+}
+
+function shuffleList(list) {
+  return list.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+}
+
 async function songsFor(artists, dress) {
   const lists = await Promise.all(artists.map(async (a) => {
     const songs = await topSongs(a.name);

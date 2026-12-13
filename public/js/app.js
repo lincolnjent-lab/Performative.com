@@ -2,13 +2,13 @@ import { readHistory, buildProfile, describe } from './parse.js';
 import { initService, serviceText, onServiceChange } from './service.js';
 import { setAccent } from './accent.js';
 import { initMascot } from './mascot.js';
-import { initCards } from './cards.js';
+import { initCards, setMore } from './cards.js';
 import { initBoombox } from './boombox.js';
 import { initWho, describeWho, welcome } from './who.js';
 import { initUploadHelp } from './upload-help.js';
 import { initQuizHelp } from './quiz-help.js';
 import { initDots } from './dots.js';
-import { buildRecs, coverColor } from './recs.js';
+import { buildRecs, coverColor, moreSongs } from './recs.js';
 import { findWeird } from './weird.js';
 import { initSuper } from './super.js';
 import { initNiche } from './niche.js';
@@ -177,6 +177,21 @@ dialButtons.forEach((btn) => {
 // ---- Song cards and the boombox ----
 
 initCards(announce);
+
+// A row that runs out of songs asks here for more, so there's always another pick.
+// Niche o'clock rows dig up more small artists; the others find new artists in their genres.
+setMore(async (group, ask) => {
+  let songs;
+  if (group === 'tiny' || group === 'small') {
+    songs = (await findWeird(likedArtists()))[group].filter((s) => !ask.avoid.includes(s.artist));
+  } else {
+    const r = savedQuiz()?.result || {};
+    const names = (list) => (list || []).map((a) => a.name || a);
+    songs = await moreSongs({ ...ask, known: [...names(r.favorites), ...names(r.known)], disliked: names(r.disliked), questioned: r.questioned || [] });
+  }
+  await Promise.all(songs.map(async (s) => { s.color = s.color || await coverColor(s); }));
+  return songs;
+});
 
 // Placeholder until real recommendations exist. `cover` is the album cover's main color;
 // set it to null for a song with no cover and the boombox keeps its original colors.

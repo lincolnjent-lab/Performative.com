@@ -32,6 +32,10 @@ onServiceChange(() => {
 // Fill the grids. `songs` is { main: [...], rare: [...] }: the sample songs until
 // the quiz finds real ones (see recs.js), which can call this again.
 // Only the grids named in `songs` are refilled; the others keep their cards.
+// When a grid's songs run out, `more(group, ask)` finds new ones, so picks never run dry.
+let more = null;
+export function setMore(fn) { more = fn; }
+
 export function initCards(announce, songs = POOL) {
   document.querySelectorAll('.grid[data-group]').forEach((grid) => {
     if (!(grid.dataset.group in songs)) return;
@@ -43,11 +47,11 @@ export function initCards(announce, songs = POOL) {
       if (picks.length === 3) break;
       if (isFree(s) && !picks.some((p) => p.artist === s.artist)) { picks.push(s); shown.add(keyOf(s)); }
     }
-    grid.replaceChildren(...picks.map((song) => makeCard(song, pool, announce)));
+    grid.replaceChildren(...picks.map((song) => makeCard(song, pool, announce, grid.dataset.group)));
   });
 }
 
-function makeCard(first, pool, announce) {
+function makeCard(first, pool, announce, group) {
   const card = document.createElement('li');
   card.className = 'card';
   card.innerHTML = `
@@ -176,27 +180,57 @@ function makeCard(first, pool, announce) {
       // It's a real link, so the browser (or the app) takes it from here.
       announce(`Opening ${song.title} in ${getService() === 'spotify' ? 'Spotify' : 'Apple Music'}.`);
     },
-    heard(btn) {
-      state.heard.push(keyOf(song));
+    async heard(btn) {
+      const was = song;
+      state.heard.push(keyOf(was));
       save();
       // Another song by the same artist; if they're all used up, another familiar pick from this group.
-      const next = pool.find((s) => s.artist === song.artist && isFree(s)) || pool.find(isFree);
-      if (!next) return flash(btn, 'No more picks');
-      replaceWith(next, `Skipped ${song.title}. Here's ${next.title} by ${next.artist}.`);
+      const sameArtist = () => pool.find((s) => s.artist === was.artist && isFree(s));
+      let next = sameArtist() || pool.find(isFree);
+      if (!sameArtist()) {
+        await topUp(btn, { artist: was.artist, genre: was.genre });
+        next = sameArtist() || pool.find(isFree);
+      }
+      if (song !== was) return; // the card already moved on
+      if (!next) return flash(btn, 'Try again in a bit');
+      replaceWith(next, `Skipped ${was.title}. Here's ${next.title} by ${next.artist}.`);
     },
-    familiar(btn) {
-      if (!state.rejected.includes(song.artist)) state.rejected.push(song.artist);
+    async familiar(btn) {
+      const was = song;
+      if (!state.rejected.includes(was.artist)) state.rejected.push(was.artist);
       save();
       // Rejected artists are filtered out by isFree; prefer an artist who isn't on screen yet.
-      const onScreen = new Set([...shown].map((k) => k.split('|')[0]));
-      const next = pool.find((s) => isFree(s) && !onScreen.has(s.artist.toLowerCase())) || pool.find(isFree);
-      if (!next) return flash(btn, 'No more picks');
-      replaceWith(next, `Rejected ${song.title}. No more ${song.artist}. Here's ${next.title} by ${next.artist}.`);
+      const onScreen = () => new Set([...shown].map((k) => k.split('|')[0]));
+      const fresh = () => pool.find((s) => isFree(s) && !onScreen().has(s.artist.toLowerCase()));
+      if (!fresh()) await topUp(btn, {});
+      if (song !== was) return;
+      const next = fresh() || pool.find(isFree);
+      if (!next) return flash(btn, 'Try again in a bit');
+      replaceWith(next, `Rejected ${was.title}. No more ${was.artist}. Here's ${next.title} by ${next.artist}.`);
     }
   };
 
+  // Out of songs here: find more (new artists in the same genres, or more by this artist).
+  async function topUp(btn, ask) {
+    if (!more) return;
+    const label = btn.querySelector('.back-label');
+    const old = label.textContent;
+    label.textContent = 'Finding more…';
+    btn.classList.add('is-finding');
+    try {
+      const genres = [...new Set(pool.map((s) => s.genre).filter(Boolean))];
+      const avoid = [...new Set([...pool.map((s) => s.artist), ...state.rejected])];
+      const found = await more(group, { ...ask, genres, avoid });
+      const have = new Set(pool.map(keyOf));
+      (found || []).forEach((s) => { if (!have.has(keyOf(s))) { have.add(keyOf(s)); pool.push(s); } });
+    } catch { /* offline: the old message below */ }
+    label.textContent = old;
+    btn.classList.remove('is-finding');
+  }
+
   back.querySelectorAll('.back-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.classList.contains('is-finding')) return; // still looking for more
       if (btn.dataset.act !== 'apple') {
         btn.classList.add('is-go');
         setTimeout(() => btn.classList.remove('is-go'), 350);
