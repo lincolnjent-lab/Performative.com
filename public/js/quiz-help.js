@@ -4,24 +4,24 @@
 // Phones skip it: there the quizzes explain themselves once they start.
 
 const QUIZZES = {
+  niche: {
+    title: 'NICHE OR NOT · start here',
+    steps: [
+      'Type <b>three artists you know</b>, from three different genres. One at a time, hit Enter.',
+      'Want to keep going? Add as many as you like (up to 10 the first time).',
+      'Three similar artists show up next to each one: <b>click the ones you know</b>. <b>No Likey</b> shatters one you can\'t stand.',
+      'Come back later and add more: that\'s how your profile hits <b>100%</b>.'
+    ]
+  },
   who: {
     title: 'WHO ARE YOU? · about 2 minutes',
     steps: [
-      'Name <b>three artists you listen to</b>, from three different genres.',
+      'Four artists at a time, picked from your genres.',
       'Click every artist you <b>know</b>: at least <b>15 clicks</b>, up to 25.',
       'This one is only about <b>who you know</b>. Liking comes later, in <b>MUSIC MATCHER</b>.',
-      '<b>None of these</b> shuffles in new ones.',
-      'Your songs on <b>Play it safe</b> are rebuilt around your answers.'
-    ]
-  },
-  niche: {
-    title: 'NICHE OR NOT · rapid fire',
-    steps: [
-      '<b>Rapid fire:</b> type an artist you know and hit Enter. Then the next. And the next.',
-      'Every name tells me more about <b>your style</b>. No wrong answers.',
-      'Three similar artists show up next to them: <b>click the ones you know</b>. <b>No Likey</b> shatters one you can\'t stand.',
-      'Add as many as you can think of, then press <b>Done</b>.'
-    ]
+      '<b>None of these</b> shuffles in new ones.'
+    ],
+    locked: 'Unlocks once you finish <b>NICHE OR NOT</b>'
   },
   super: {
     title: 'MUSIC MATCHER · as long as you like',
@@ -33,7 +33,7 @@ const QUIZZES = {
       'Swipe <b>up</b>: flip the card for their profile.',
       'Every swipe is saved as you go. Press <b>I\'m done</b> when you\'re ready.'
     ],
-    locked: 'Unlocks once you finish <b>WHO ARE YOU?</b> or <b>NICHE OR NOT</b>'
+    locked: 'Unlocks once you finish <b>WHO ARE YOU?</b>'
   }
 };
 

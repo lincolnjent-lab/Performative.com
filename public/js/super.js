@@ -56,7 +56,8 @@ export function initSuper({ $, say, saved, onDone }) {
 
   // ---- Locked until "Who are you?" is done ----
   function refresh() {
-    const ready = Boolean(saved()?.result);
+    const r = saved()?.result;
+    const ready = Boolean(r?.who || r?.swipes);
     startBtn.disabled = !ready;
     startBtn.setAttribute('aria-describedby', ready ? '' : 'ss-lock');
     lock.hidden = ready;

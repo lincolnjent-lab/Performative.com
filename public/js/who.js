@@ -1,7 +1,7 @@
-// "Who are you?": a quick way in when there's no listening history to upload.
-// 1. Name three artists from different genres. If two share a genre, a pop-up
-//    suggests swapping one out (you can keep going anyway).
-// 2. Four artists show up. Click the ones you've listened to: each one clicked is
+// "Who are you?": the second quiz, unlocked by Niche or Not (whose artists it starts from).
+// (The old first step, naming three artists, now lives in Niche or Not; its form stays
+// in the page but isn't shown.)
+// Four artists show up. Click the ones you've listened to: each one clicked is
 //    replaced by a similar artist. After 15 clicks you can finish; at 25 it finishes itself.
 //    None of these: four new artists, reshuffled across your genres.
 //    No Likey: the artists start to shiver; click one and it shatters. That artist
@@ -25,7 +25,7 @@ export function welcome() {
     : "Let's get to know you. Up for a quick quiz?";
 }
 
-export function initWho({ $, say, onDone }) {
+export function initWho({ $, say, saved, onDone }) {
   const panel = $('who');
   const form = $('who-form');
   const pickStep = $('who-pick');
@@ -57,11 +57,22 @@ export function initWho({ $, say, onDone }) {
   let timers = []; // delayed swaps still to come, cancelled by Undo
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
+  // Locked until Niche or Not has given us some artists to start from.
+  function refresh() {
+    const ready = Boolean(saved()?.result?.favorites?.length);
+    $('who-start').disabled = !ready;
+    $('who-lock').hidden = ready;
+  }
+  refresh();
+
+  // Straight into the four-artist clicker, starting from the artists you typed in Niche or Not.
   $('who-start').addEventListener('click', () => {
+    const r = saved()?.result;
+    if (!r?.favorites?.length) return refresh();
+    favorites = r.favorites.map(({ name, genre }) => ({ name, genre }));
     panel.hidden = false;
     $('style-start').hidden = true;
-    say('First things first: three artists you listen to, from three different genres.');
-    inputs[0].focus();
+    begin([...(r.known || []).map((a) => a.name), ...(r.disliked || [])]);
   });
   $('who-cancel').addEventListener('click', () => {
     close();
@@ -122,7 +133,7 @@ export function initWho({ $, say, onDone }) {
     begin();
   });
 
-  function begin() {
+  function begin(alreadyKnown = []) {
     inputs.forEach((x) => x.classList.remove('is-same'));
     known = [];
     seen = [];
@@ -134,7 +145,7 @@ export function initWho({ $, say, onDone }) {
     history = [];
     undoBtn.disabled = true;
     setNoLikey(false);
-    used = new Set(favorites.map((f) => f.name.toLowerCase()));
+    used = new Set([...favorites.map((f) => f.name), ...alreadyKnown].map((n) => n.toLowerCase()));
     favorites.forEach((f) => { if (f.genre) weights[f.genre] = (weights[f.genre] || 0) + 3; });
     startPicking();
   }
@@ -464,6 +475,8 @@ export function initWho({ $, say, onDone }) {
       onDone({ favorites, known, skipped, genres, disliked, questioned: [...questioned] });
     }, 900);
   }
+
+  return { refresh };
 }
 
 // "Mostly R&B and Indie, with some Folk."

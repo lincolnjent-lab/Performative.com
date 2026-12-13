@@ -138,10 +138,11 @@
 
     <section class="style-panel" id="style-panel" aria-label="Know your style" hidden>
       <div class="style-start" id="style-start">
-        <span class="quiz-pick" data-quiz="who"><button class="who-btn" type="button" id="who-start">WHO ARE YOU?</button></span>
-        <span class="quiz-pick" data-quiz="niche"><button class="who-btn nn-btn" type="button" id="nn-start">NICHE OR NOT</button></span>
+        <span class="quiz-pick" data-quiz="niche"><button class="who-btn" type="button" id="nn-start">NICHE OR NOT</button></span>
+        <span class="quiz-pick" data-quiz="who"><button class="who-btn nn-btn" type="button" id="who-start" disabled>WHO ARE YOU?</button></span>
         <span class="quiz-pick" data-quiz="super"><button class="who-btn ss-btn" type="button" id="ss-start" disabled>MUSIC MATCHER</button></span>
-        <p class="ss-lock" id="ss-lock">Finish another quiz first to unlock this one.</p>
+        <p class="ss-lock" id="who-lock">Finish NICHE OR NOT first.</p>
+        <p class="ss-lock" id="ss-lock">Finish WHO ARE YOU? first.</p>
         <section class="style-profile" id="style-profile" aria-labelledby="sp-title">
           <div class="sp-head">
             <h3 id="sp-title">Your style profile</h3>
@@ -209,7 +210,7 @@
       </div>
       <div class="nn" id="nn" hidden>
         <h2 class="who-title">Niche or Not</h2>
-        <p class="nn-intro"><strong>Rapid fire:</strong> type every artist you know, one at a time, and hit Enter. Don't overthink it. Three similar artists pop up next to each one: click the ones you know too. The more you add, the better I get your style.</p>
+        <p class="nn-intro" id="nn-intro"><strong>Start with three artists you know, from three different genres.</strong> Type one, hit Enter, repeat. Want to keep going? Add as many as you like. Three similar artists pop up next to each one: click the ones you know too.</p>
         <form class="nn-form" id="nn-form" autocomplete="off">
           <input type="text" id="nn-input" aria-label="An artist you know" placeholder="An artist you know" maxlength="80">
           <button class="btn-solid" type="submit">Submit</button>

@@ -517,8 +517,9 @@ a.back-btn { text-decoration: none; text-align: center; }
 .style-start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .quiz-pick { display: flex; min-width: 0; }
 .quiz-pick .who-btn { flex: 1; min-width: 0; font-size: clamp(.8rem, 3.2vw, 1.15rem); padding: 6px 8px; line-height: 1.1; }
-#nn-start.nn-btn { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
-.style-start .ss-lock { grid-column: 3; margin-top: -4px; font-size: .74rem; }
+.quiz-pick .who-btn.nn-btn { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
+.style-start .ss-lock { grid-column: 3; grid-row: 2; margin-top: -4px; font-size: .74rem; }
+.style-start #who-lock { grid-column: 2; }
 .style-start[hidden] { display: none; }
 #ss-start.ss-btn { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .who-btn:disabled { opacity: .38; cursor: not-allowed; transform: none; }
@@ -857,7 +858,8 @@ footer strong { color: var(--text); }
 .sp-pct { color: var(--muted); font-size: .82rem; font-weight: 700; }
 .sp-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .sp-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .8s cubic-bezier(.2, .8, .3, 1); }
-.sp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 899px) { .sp-steps { grid-template-columns: 1fr 1fr; } }
 .sp-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
 .sp-steps b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .25); color: var(--muted); font-size: .75rem; }
 .sp-steps li.is-done b { background: var(--accent); border-color: var(--accent); color: #000; }
@@ -865,6 +867,8 @@ footer strong { color: var(--text); }
 .sp-steps strong { font-size: .74rem; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-steps small { color: var(--muted); font-size: .7rem; }
 .sp-steps li.is-done small { color: var(--accent); font-weight: 700; }
+.sp-steps li.is-next { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+.sp-steps li.is-next b { border-color: var(--accent); color: var(--accent); }
 .sp-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
 .sp-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); }
 .sp-card h4 { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -1010,7 +1014,7 @@ footer strong { color: var(--text); }
 .album-cover { position: relative; width: 150px; aspect-ratio: 1; display: grid; grid-template-columns: 1fr 1fr; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, .05); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .08); }
 @media (max-width: 559px) { .album-cover { width: 96px; flex: none; } }
 .album-cover span { background: rgba(255, 255, 255, .04); }
-.album.is-empty .album-cover span:nth-child(odd) { background: rgba(255, 255, 255, .07); }
+.album.is-empty .album-cover span:nth-child(1), .album.is-empty .album-cover span:nth-child(4) { background: rgba(255, 255, 255, .07); }
 .album-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, .12), transparent 45%); pointer-events: none; }
 .album-head h3 { margin: 0; font: 800 1.05rem/1.2 "Space Grotesk", Inter, sans-serif; }
 .album-head p { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }

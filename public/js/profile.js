@@ -1,13 +1,16 @@
 // "Your style profile", under the quiz buttons in Know your style: how much of the
-// profile is filled in (a third per quiz), your top genres, a few counts and the artists
+// profile is filled in (a quarter per step: the three quizzes in order, then a second
+// round of Niche or Not, so nobody hits 100% without coming back), your top genres, a few counts and the artists
 // you've told us about. Before any quiz it shows a faded preview of what will fill in.
 
 import { GENRES } from './artists.js';
+import { rounds } from './niche.js';
 
 const QUIZZES = [
-  { key: 'who', name: 'WHO ARE YOU?', todo: 'Your genres and favorites' },
-  { key: 'niche', name: 'NICHE OR NOT', todo: 'Rattle off artists you know' },
-  { key: 'super', name: 'MUSIC MATCHER', todo: 'Who you actually like' }
+  { key: 'niche', name: 'NICHE OR NOT', todo: 'Three artists, three genres' },
+  { key: 'who', name: 'WHO ARE YOU?', todo: 'Click every artist you know' },
+  { key: 'super', name: 'MUSIC MATCHER', todo: 'Who you actually like' },
+  { key: 'again', name: 'NICHE OR NOT, round 2', todo: 'Come back and add more artists' }
 ];
 const PREVIEW = [['Indie', 5], ['R&B', 4], ['Hip-Hop', 3], ['Folk', 2]];
 
@@ -15,12 +18,13 @@ export function renderProfile($, saved) {
   const r = saved?.result || null;
   const pending = (() => { try { return JSON.parse(localStorage.getItem('freshfinds-super-v2') || '[]').length; } catch { return 0; } })();
   const done = {
+    niche: rounds(r) >= 1,
     who: Boolean(r && (r.who || !r.nicheOnly)),
-    niche: Boolean(r?.niche),
-    super: Boolean(r?.swipes)
+    super: Boolean(r?.swipes),
+    again: rounds(r) >= 2
   };
   const count = Object.values(done).filter(Boolean).length;
-  const pct = Math.round((count / 3) * 100);
+  const pct = Math.round((count / QUIZZES.length) * 100);
   $('sp-pct').textContent = `${pct}% complete`;
   $('sp-bar').style.width = `${Math.max(pct, 3)}%`;
   $('sp-progress').setAttribute('aria-valuenow', String(pct));
@@ -28,7 +32,9 @@ export function renderProfile($, saved) {
 
   $('sp-steps').replaceChildren(...QUIZZES.map((q) => {
     const li = document.createElement('li');
-    li.className = done[q.key] ? 'is-done' : '';
+    // The first step not done yet gets a highlight, so it's clear where to go next.
+    const nextKey = QUIZZES.find((x) => !done[x.key])?.key;
+    li.className = done[q.key] ? 'is-done' : q.key === nextKey ? 'is-next' : '';
     const status = done[q.key] ? 'Done' : q.key === 'super' && pending ? `${pending} swipe${pending === 1 ? '' : 's'} saved` : q.todo;
     li.innerHTML = '<b aria-hidden="true"></b><span><strong></strong><small></small></span>';
     li.querySelector('b').textContent = done[q.key] ? '✓' : String(QUIZZES.indexOf(q) + 1);

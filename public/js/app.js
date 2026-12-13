@@ -12,7 +12,7 @@ import { initDots } from './dots.js';
 import { buildRecs, coverColor, moreSongs } from './recs.js';
 import { findWeird } from './weird.js';
 import { initSuper } from './super.js';
-import { initNiche } from './niche.js';
+import { initNiche, rounds } from './niche.js';
 import { renderProfile } from './profile.js';
 
 const $ = (id) => document.getElementById(id);
@@ -142,8 +142,8 @@ function setMode(mode) {
   $('bubble-taste').hidden = style || weird;
   $('bubble-style').hidden = !style;
   $('bubble-weird').hidden = !weird;
-  if (style && $('who').hidden && $('ss').hidden && $('nn').hidden) $('style-say').textContent = welcome();
-  if (style) { superQuiz?.refresh(); drawProfile(); }
+  if (style && $('who').hidden && $('ss').hidden && $('nn').hidden) $('style-say').textContent = nextStep(savedQuiz()?.result);
+  if (style) { whoQuiz?.refresh(); superQuiz?.refresh(); drawProfile(); }
   if (weird) loadWeird();
   if (dir) {
     const content = style ? $('style-panel') : weird ? $('weird-groups') : $('main-groups');
@@ -217,13 +217,29 @@ const QUIZ_KEY = 'freshfinds-quiz-v1';
 
 const savedQuiz = () => { try { return JSON.parse(localStorage.getItem(QUIZ_KEY) || 'null'); } catch { return null; } };
 
-// Both quizzes end here: show the taste, then find real songs for it.
+// What the guide suggests next in Know your style: the quizzes go in order, and the
+// profile only reaches 100% after a second round of Niche or Not.
+function nextStep(r) {
+  if (!r) return "Let's get to know you. Start with NICHE OR NOT: three artists you know, from three different genres.";
+  if (!r.who) return 'Next up: WHO ARE YOU? Click every artist you know.';
+  if (!r.swipes) return 'MUSIC MATCHER is unlocked: like a dating app, but for music. Who do you actually like?';
+  if (rounds(r) < 2) return "You're at 75%! Head back to NICHE OR NOT and add a few more artists to hit 100%.";
+  return "100%! I know your style inside out. Come back to any quiz whenever you want sharper picks.";
+}
+
+// Every quiz ends here: back to Know your style (with what's next), while real songs
+// for your taste are found for Play it safe in the background.
 async function useResult(result, note) {
-  setMode('songs'); // back to the home page (Play it safe)
+  try { localStorage.setItem(QUIZ_KEY, JSON.stringify({ result, recs: savedQuiz()?.recs || null })); } catch { /* full or private */ }
+  setMode('style');
   mascot.settle();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  $('dial').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  whoQuiz.refresh();
+  superQuiz.refresh();
+  drawProfile();
+  sayStyle(`${note} ${nextStep(result)}`);
   showQuizTaste(result);
-  announce(`${note} ${describeWho(result)} Finding songs for you…`);
+  announce(`${describeWho(result)} Finding songs for you…`);
   const grids = document.querySelectorAll('#main-groups .grid[data-group]');
   grids.forEach((g) => g.classList.add('is-loading'));
   try {
@@ -242,7 +258,7 @@ async function useResult(result, note) {
 }
 
 const sayStyle = (text) => { $('style-say').textContent = text; };
-initWho({ $, say: sayStyle, onDone: (result) => useResult({ ...remember(result), who: true, nicheOnly: false }, 'Got it.') });
+const whoQuiz = initWho({ $, say: sayStyle, saved: savedQuiz, onDone: (result) => useResult({ ...remember(result), who: true, nicheOnly: false }, 'Got it.') });
 
 // Taking "Who are you?" again doesn't wipe what we already learned: artists you said you
 // know (in either quiz) stay known, dislikes stay, and your old genres still count for half.
@@ -268,6 +284,7 @@ function remember(fresh) {
     genres: Object.entries(weights).filter(([g]) => !out.has(g)).sort((a, b) => b[1] - a[1]),
     swipes: old.swipes || 0,
     niche: old.niche || 0,
+    nicheRounds: rounds(old),
     who: true,
     nicheOnly: false
   };

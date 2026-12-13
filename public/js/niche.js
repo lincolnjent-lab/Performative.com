@@ -1,5 +1,6 @@
-// "Niche or Not": rapid fire. Type every artist you know, one at a time, as fast as you
-// like: each one tells me more about your style. It's not a test of how niche they are.
+// "Niche or Not": the first quiz. Type three artists you know from three different genres,
+// one at a time, then keep going if you like (up to 10 the first time; no limit after).
+// Each round counts: coming back for a second round is what takes the profile to 100%.
 // Each one gets its genre, and three similar artists (Deezer) show up on the right of it:
 //   click one       "yes, I know them" (click again to take it back)
 //   No Likey on     the chips shiver; click one and it shatters: never suggested again
@@ -11,6 +12,8 @@ import { findArtist as onDeezer, related } from './weird.js';
 import { searchApple, squash } from './itunes.js';
 
 const CHEERS = ['Got it.', 'Nice.', 'Noted.', 'Good one.', 'Love that.', 'Keep going.'];
+const START = 3;        // artists before you can finish
+const FIRST_LIMIT = 10; // the most on your first round
 
 export function initNiche({ $, say, saved, onDone }) {
   const panel = $('nn');
@@ -23,11 +26,23 @@ export function initNiche({ $, say, saved, onDone }) {
 
   let entries = []; // { name, genre, fans, similar: [{ name, fans, known, disliked }] }
   let used = new Set();
+  let firstRound = true;
+  const full = () => firstRound && entries.length >= FIRST_LIMIT;
+  const lockInput = (on) => {
+    input.disabled = on;
+    form.querySelector('button[type="submit"]').disabled = on;
+    input.placeholder = on ? 'That\'s 10 for now. Press Done!' : 'An artist you know';
+  };
 
   $('nn-start').addEventListener('click', () => {
     entries = [];
     const base = saved()?.result;
+    firstRound = !rounds(base);
     used = new Set([...(base?.favorites || []), ...(base?.known || [])].map((a) => squash(a.name)));
+    lockInput(false);
+    $('nn-intro').innerHTML = firstRound
+      ? '<strong>Start with three artists you know, from three different genres.</strong> Type one, hit Enter, repeat. Want to keep going? Add up to 10 this first time. Three similar artists pop up next to each one: click the ones you know too.'
+      : '<strong>Round two!</strong> Add as many artists as you like, no limit this time. Three similar artists pop up next to each one: click the ones you know too.';
     list.replaceChildren();
     done.hidden = true;
     noLikey.hidden = true;
@@ -36,7 +51,9 @@ export function initNiche({ $, say, saved, onDone }) {
     done.textContent = 'Done';
     $('style-start').hidden = true;
     panel.hidden = false;
-    say('Niche or Not: rapid fire. Type every artist you know, hit Enter, repeat. Go!');
+    say(firstRound
+      ? 'Niche or Not: three artists you know, from three different genres. Type one and hit Enter.'
+      : "Welcome back! Hit me with more artists. This round finishes your profile.");
     input.focus();
   });
 
@@ -54,7 +71,7 @@ export function initNiche({ $, say, saved, onDone }) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const typed = input.value.trim();
-    if (!typed) return;
+    if (!typed || full()) return;
     if (entries.some((x) => squash(x.name) === squash(typed))) {
       error.textContent = 'Already on your list. Try someone else.';
       error.hidden = false;
@@ -66,10 +83,11 @@ export function initNiche({ $, say, saved, onDone }) {
     entries.push(entry);
     const row = makeRow(entry);
     list.prepend(row);
-    done.hidden = false;
+    done.hidden = entries.length < START;
     done.textContent = `Done · ${entries.length}`;
     noLikey.hidden = false;
-    input.focus();
+    if (full()) lockInput(true);
+    else input.focus();
 
     const [genreHit, dz] = await Promise.all([lookUpGenre(typed), onDeezer(typed)]);
     if (genreHit?.name) entry.name = genreHit.name;
@@ -87,10 +105,17 @@ export function initNiche({ $, say, saved, onDone }) {
     }
     used.add(squash(entry.name));
     fillRow(row, entry);
-    const n = entries.length;
+    const n = entries.indexOf(entry) + 1;
     const cheer = `${entry.name}. ${CHEERS[(n - 1) % CHEERS.length]}`;
-    const more = n === 1 ? ' Next one!' : n % 5 === 0 ? ` ${n} artists in. I'm getting your style.` : '';
-    say(`${cheer}${more}${entry.similar.length ? ' Know any of the similar ones?' : ''}`);
+    // The first three should cover three genres: say so if this one repeats a genre.
+    const twin = n <= START && entry.genre && entries.slice(0, n - 1).find((x) => x.genre === entry.genre);
+    let more = '';
+    if (twin) more = ` That's ${entry.genre} again, like ${twin.name}. Try a different genre next?`;
+    else if (n < START) more = ` ${START - n} more, from ${START - n === 1 ? 'another genre' : 'other genres'}.`;
+    else if (n === START) more = ' That\'s three! Press Done, or keep going.';
+    else if (full()) more = ` That's ${FIRST_LIMIT} for your first round. Press Done, and come back for more later!`;
+    else if (n % 5 === 0) more = ` ${n} artists in. I'm getting your style.`;
+    say(`${cheer}${more}${entry.similar.length && !full() ? ' Know any of the similar ones?' : ''}`);
   });
 
   function makeRow(entry) {
@@ -158,14 +183,18 @@ export function initNiche({ $, say, saved, onDone }) {
 
   // ---- Done ----
   done.addEventListener('click', () => {
-    if (!entries.length) return;
+    if (entries.length < START) return;
     const result = merge(saved()?.result, entries);
     const n = entries.length;
     close();
-    say(`Got it: ${n} artist${n === 1 ? '' : 's'}. I know your style a lot better now.`);
+    say(`Got it: ${n} artist${n === 1 ? '' : 's'}. I know your style a lot better now.`); // app.js then says what's next
     onDone(result, n);
   });
 }
+
+// How many rounds of Niche or Not you've done (saved results from before rounds were
+// counted have niche > 0: that's one).
+export const rounds = (r) => r?.nicheRounds || (r?.niche ? 1 : 0);
 
 // What you told Niche or Not, on top of your saved taste (or a fresh one).
 export function merge(base, entries) {
@@ -189,8 +218,12 @@ export function merge(base, entries) {
       else if (e.genre && !unheard.some((u) => u.name === s.name)) unheard.push(a);
     });
   });
-  // With no saved taste yet, the artists typed here count as your favorites.
-  const favorites = out.favorites.length ? out.favorites : entries.slice(0, 3).map((e) => ({ name: e.name, genre: e.genre }));
+  // With no saved taste yet, the artists typed here count as your favorites:
+  // three from different genres if there are, else the first three.
+  const spread = [];
+  entries.forEach((e) => { if (spread.length < 3 && !spread.some((x) => x.genre === e.genre)) spread.push(e); });
+  entries.forEach((e) => { if (spread.length < 3 && !spread.includes(e)) spread.push(e); });
+  const favorites = out.favorites.length ? out.favorites : spread.map((e) => ({ name: e.name, genre: e.genre }));
   const favNames = new Set(favorites.map((f) => f.name));
   return {
     ...out,
@@ -199,7 +232,8 @@ export function merge(base, entries) {
     unheard: unheard.filter((a) => !names.has(a.name) && !disliked.has(a.name)),
     disliked: [...disliked],
     genres: Object.entries(weights).filter(([g, w]) => GENRES[g] && w > 0 && !questioned.has(g)).sort((a, b) => b[1] - a[1]),
-    niche: (out.niche || 0) + entries.length
+    niche: (out.niche || 0) + entries.length,
+    nicheRounds: rounds(base) + 1
   };
 }
 
