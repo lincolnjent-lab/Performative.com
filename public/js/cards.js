@@ -51,6 +51,16 @@ export function initCards(announce, songs = POOL) {
   });
 }
 
+// Reshuffle: every card on screen swaps to a different song it hasn't shown right now.
+// The old songs aren't marked as heard, so they can come back another time.
+export async function reshuffle(grids) {
+  const cards = grids.flatMap((g) => [...g.querySelectorAll('.card')]);
+  const away = new Set(cards.map((c) => c.dataset.key));
+  // One card at a time, so no two cards land on the same artist.
+  for (const [i, c] of cards.entries()) await c.reshuffle?.(away, i);
+  await new Promise((r) => setTimeout(r, cards.length * 70 + 50)); // let the ripple finish
+}
+
 function makeCard(first, pool, announce, group) {
   const card = document.createElement('li');
   card.className = 'card';
@@ -238,6 +248,26 @@ function makeCard(first, pool, announce, group) {
       acts[btn.dataset.act](btn);
     });
   });
+
+  card.reshuffle = async (away, i) => {
+    const onScreen = () => new Set([...shown].map((k) => k.split('|')[0]));
+    const ok = (s) => isFree(s) && !away.has(keyOf(s)) && !onScreen().has(s.artist.toLowerCase());
+    const pickOne = () => {
+      const all = pool.filter(ok);
+      return all[Math.floor(Math.random() * all.length)];
+    };
+    if (!pickOne()) await topUp(back.querySelector('.back-btn[data-act="familiar"]'), {});
+    const next = pickOne() || pool.find((s) => isFree(s) && !away.has(keyOf(s)));
+    if (!next) return;
+    shown.delete(keyOf(song));
+    shown.add(keyOf(next)); // taken now, so the next card picks someone else
+    setTimeout(() => { // the swaps ripple across, one after another
+      card.classList.add('is-swapping');
+      setTimeout(() => card.classList.remove('is-swapping'), 450);
+      show(next);
+      if (isFlipped()) turn(false);
+    }, i * 70);
+  };
 
   return card;
 }

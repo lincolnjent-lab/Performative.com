@@ -2,7 +2,7 @@ import { readHistory, buildProfile, describe } from './parse.js';
 import { initService, serviceText, onServiceChange } from './service.js';
 import { setAccent } from './accent.js';
 import { initMascot } from './mascot.js';
-import { initCards, setMore } from './cards.js';
+import { initCards, setMore, reshuffle } from './cards.js';
 import { initBoombox } from './boombox.js';
 import { initWho, describeWho, welcome } from './who.js';
 import { initUploadHelp } from './upload-help.js';
@@ -370,8 +370,19 @@ try {
   if (saved?.result) showQuizTaste(saved.result);
   if (saved?.recs) showRecs(saved.recs);
 } catch { /* nothing saved */ }
-document.querySelectorAll('[data-soon]').forEach((btn) => {
-  btn.addEventListener('click', () => alert('Coming soon: recommendations are the next step.'));
+// Reshuffle: every song showing (in this tab's rows) swaps for a different one.
+$('reshuffle').addEventListener('click', async () => {
+  const btn = $('reshuffle');
+  if (btn.disabled) return;
+  const rows = $('weird-groups').hidden ? '#main-groups' : '#weird-groups';
+  const grids = [...document.querySelectorAll(`${rows} .grid[data-group]`)].filter((g) => !g.closest('[hidden]'));
+  btn.disabled = true;
+  btn.textContent = 'Shuffling…';
+  try { await reshuffle(grids); } finally {
+    btn.disabled = false;
+    btn.textContent = 'Reshuffle all songs';
+  }
+  announce('Fresh shuffle. All new songs.');
 });
 
 setAccent();
