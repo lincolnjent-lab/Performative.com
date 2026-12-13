@@ -1,5 +1,5 @@
 // "Your album": every song you hit "I like it" on, kept like a record at the bottom of
-// Know your style. A cover made from the first four covers, then the track list, where
+// Know your style, newest first. A cover made from the four newest covers, then the track list, where
 // each song plays its preview, opens in Apple Music or Spotify, or comes off the album.
 // Saved in this browser only (freshfinds-album-v1).
 import { getService, serviceText, onServiceChange } from './service.js';
@@ -50,7 +50,7 @@ export function initAlbum($) {
   }
 
   function draw() {
-    const list = albumSongs();
+    const list = albumSongs().reverse(); // newest first
     box.classList.toggle('is-empty', !list.length);
     meta.textContent = list.length
       ? `${list.length} track${list.length === 1 ? '' : 's'} · liked by you`
