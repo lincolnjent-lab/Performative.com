@@ -1,4 +1,4 @@
-// What each quiz is, for the WHO ARE YOU? and SUPER SPECIFIC buttons. On a computer it
+// What each quiz is, for the quiz buttons. On a computer it
 // pops up while you hover (or tab onto) the button, in the same pop-up as the upload
 // help. The listeners sit on a wrapper, because a locked (disabled) button gets none.
 // Phones skip it: there the quizzes explain themselves once they start.
@@ -9,7 +9,7 @@ const QUIZZES = {
     steps: [
       'Name <b>three artists you listen to</b>, from three different genres.',
       'Click every artist you <b>know</b>: at least <b>15 clicks</b>, up to 25.',
-      'This one is only about <b>who you know</b>. Liking comes later, in <b>SUPER SPECIFIC</b>.',
+      'This one is only about <b>who you know</b>. Liking comes later, in <b>MUSIC MATCHER</b>.',
       '<b>None of these</b> shuffles in new ones.',
       'Your songs on <b>Play it safe</b> are rebuilt around your answers.'
     ]
@@ -24,12 +24,14 @@ const QUIZZES = {
     ]
   },
   super: {
-    title: 'SUPER SPECIFIC · as long as you like',
+    title: 'MUSIC MATCHER · as long as you like',
+    intro: "A dating app but for music? This isn't about if you know them, but which artists do you actually like?",
     steps: [
-      'Artists come up one at a time, from your genres and beyond.',
-      "You've shown me who you know. Now: swipe <b>right</b> if you like them, <b>left</b> if they're not for you, <b>down</b> if you've never heard of them, <b>up</b> for their profile.",
-      'Every swipe is saved as you go, so stop whenever you like.',
-      'Press <b>I\'m done</b> and your picks get sharper.'
+      'Swipe <b>right</b>: I like them.',
+      'Swipe <b>left</b>: not for me.',
+      'Swipe <b>down</b>: never heard of them.',
+      'Swipe <b>up</b>: flip the card for their profile.',
+      'Every swipe is saved as you go. Press <b>I\'m done</b> when you\'re ready.'
     ],
     locked: 'Unlocks once you finish <b>WHO ARE YOU?</b> or <b>NICHE OR NOT</b>'
   }
@@ -51,7 +53,7 @@ export function initQuizHelp() {
     const quiz = QUIZZES[wrap.dataset.quiz];
     const btn = wrap.querySelector('button');
     const lock = btn.disabled && quiz.locked ? `<p class="help-lock">${quiz.locked}</p>` : '';
-    pop.innerHTML = `<p class="help-title">${quiz.title}</p><ol>${quiz.steps.map((s) => `<li>${s}</li>`).join('')}</ol>${lock}`;
+    pop.innerHTML = `<p class="help-title">${quiz.title}</p>${quiz.intro ? `<p class="help-intro">${quiz.intro}</p>` : ''}<ol>${quiz.steps.map((s) => `<li>${s}</li>`).join('')}</ol>${lock}`;
     pop.hidden = false;
     const r = wrap.getBoundingClientRect();
     const w = pop.offsetWidth;

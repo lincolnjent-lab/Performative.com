@@ -265,7 +265,7 @@ drawProfile();
 // "Niche or Not": rapid fire, type artists you know; say which similar ones you know too.
 initNiche({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} artist${n === 1 ? '' : 's'} in.`) });
 
-// "Super Specific": the swipe quiz, unlocked by "Who are you?".
+// "Music Matcher": the swipe quiz, unlocked by "Who are you?".
 const superQuiz = initSuper({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} swipes in.`) });
 
 function showQuizTaste(result) {

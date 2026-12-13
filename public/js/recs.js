@@ -14,7 +14,7 @@ export async function buildRecs({ favorites, known, skipped = [], genres, dislik
   const out = new Set(questioned);
   const allowed = (g) => !out.has(g);
   const knownNames = new Set([...favorites, ...known].map((a) => a.name));
-  // Ones you know but said are not for you (Super Specific) don't steer the picks.
+  // Ones you know but said are not for you (Music Matcher) don't steer the picks.
   const knownIn = (g) => [...favorites, ...known].filter((a) => a.genre === g && !disliked.includes(a.name)).map((a) => a.name);
   const order = genres.map(([g]) => g).filter((g) => GENRES[g] && allowed(g));
   if (!order.length) order.push(...['Pop', 'Indie', 'Hip-Hop', 'Rock'].filter(allowed).slice(0, 2));
@@ -23,7 +23,7 @@ export async function buildRecs({ favorites, known, skipped = [], genres, dislik
 
   // Artists in a genre you haven't marked as known, closest (in the list) to ones you have.
   // Ones you were shown and skipped come after the rest: you may have passed on them.
-  // Artists swiped left in Super Specific ("never heard of them") come first.
+  // Artists swiped left in Music Matcher ("never heard of them") come first.
   const unheardSet = new Set(unheard.map((a) => a.name));
   function candidates(genre) {
     const list = GENRES[genre].artists;
@@ -56,12 +56,12 @@ export async function buildRecs({ favorites, known, skipped = [], genres, dislik
 
   const why = {
     main(a) {
-      if (unheardSet.has(a.name)) return `You'd never heard of them in Super Specific, and they're right in your ${a.genre} lane.`;
+      if (unheardSet.has(a.name)) return `You'd never heard of them in Music Matcher, and they're right in your ${a.genre} lane.`;
       const near = knownIn(a.genre).slice(0, 2);
       return near.length ? `Because you know ${near.join(' and ')}.` : `Right in your ${a.genre} lane.`;
     },
     rare(a) {
-      if (unheardSet.has(a.name)) return `New to you in Super Specific: ${a.genre}, next door to what you love.`;
+      if (unheardSet.has(a.name)) return `New to you in Music Matcher: ${a.genre}, next door to what you love.`;
       const from = top.find((g) => NEAR[g].includes(a.genre)) || top[0];
       return `${a.genre} sits right next to the ${from} you love.`;
     }

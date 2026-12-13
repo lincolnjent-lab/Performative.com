@@ -7,7 +7,7 @@ import { GENRES } from './artists.js';
 const QUIZZES = [
   { key: 'who', name: 'WHO ARE YOU?', todo: 'Your genres and favorites' },
   { key: 'niche', name: 'NICHE OR NOT', todo: 'Rattle off artists you know' },
-  { key: 'super', name: 'SUPER SPECIFIC', todo: 'Who you actually like' }
+  { key: 'super', name: 'MUSIC MATCHER', todo: 'Who you actually like' }
 ];
 const PREVIEW = [['Indie', 5], ['R&B', 4], ['Hip-Hop', 3], ['Folk', 2]];
 

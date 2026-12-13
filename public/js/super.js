@@ -1,4 +1,4 @@
-// "Super Specific": the last quiz. The first two find who you KNOW; this one asks
+// "Music Matcher" (super.js; once called Super Specific): the last quiz. The first two find who you KNOW; this one asks
 // who you actually LIKE. It unlocks once Who are you? (or Niche or Not) is done:
 //   right  I like them          (their genre counts for more, and artists like them come up next)
 //   left   not for me           (shatters; never suggested; two in a genre, with none liked there, rules it out)
@@ -76,7 +76,7 @@ export function initSuper({ $, say, saved, onDone }) {
     $('ss-go').textContent = kept ? 'Keep swiping' : 'Start swiping';
     say(kept
       ? "Welcome back! I remember every swipe. Let's keep finding who you actually like."
-      : "Super Specific: you've shown me who you know. Now, who do you actually like? Swipe and I'll zero in.");
+      : "Music Matcher: like a dating app, but for music. Who do you actually like? Swipe and I'll zero in.");
     $('ss-go').focus();
   });
 

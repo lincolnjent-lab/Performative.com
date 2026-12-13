@@ -44,7 +44,7 @@ export async function findLink(song, service) {
   }
 }
 
-// An artist's own page, for Super Specific's "Artist's Profile" button.
+// An artist's own page, for Music Matcher's "Artist's Profile" button.
 export function artistLinkNow(artist, service) {
   const q = encodeURIComponent(artist.name);
   if (service === 'spotify') return artist.spotifyUrl || `https://open.spotify.com/search/${q}/artists`;
