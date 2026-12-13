@@ -137,7 +137,7 @@ function setMode(mode) {
   $('songs-area').hidden = style;
   $('main-groups').hidden = weird;
   $('weird-groups').hidden = !weird;
-  $('songs-label').textContent = weird ? 'Small creators' : 'Your fresh finds';
+  $('songs-label').textContent = weird ? 'Small musicians' : 'Your fresh finds';
   $('style-panel').hidden = !style;
   $('bubble-taste').hidden = style || weird;
   $('bubble-style').hidden = !style;
@@ -366,7 +366,7 @@ async function loadWeird() {
     $('g-tiny').parentElement.hidden = !songs.tiny.length;
     $('g-small').parentElement.hidden = !songs.small.length;
     weirdFor = key;
-    say('These artists have tiny fanbases, and some have barely a hundred fans. Find one you like? Follow them, save the song, tell a friend. That\'s how small creators keep going.');
+    say('These artists have tiny fanbases, and some have barely a hundred fans. Find one you like? Follow them, save the song, tell a friend. That\'s how small musicians keep going.');
   } catch {
     say("I couldn't reach the small artists right now. Press Niche o'clock again in a bit.");
   } finally {
