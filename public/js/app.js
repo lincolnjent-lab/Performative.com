@@ -12,7 +12,7 @@ import { initDots } from './dots.js';
 import { buildRecs, coverColor, moreSongs } from './recs.js';
 import { findWeird } from './weird.js';
 import { initSuper } from './super.js';
-import { initNiche, rounds } from './niche.js';
+import { initNiche, rounds, whoDone } from './niche.js';
 import { renderProfile } from './profile.js';
 
 const $ = (id) => document.getElementById(id);
@@ -144,7 +144,10 @@ function setMode(mode) {
   $('bubble-weird').hidden = !weird;
   if (style && $('who').hidden && $('ss').hidden && $('nn').hidden) $('style-say').textContent = nextStep(savedQuiz()?.result);
   if (style) { whoQuiz?.refresh(); superQuiz?.refresh(); drawProfile(); }
-  if (weird) loadWeird();
+  if (weird) {
+    loadWeird();
+    if (revealLater) { revealLater = false; revealWeird(); } // loaded in the background: show it off now
+  }
   if (dir) {
     const content = style ? $('style-panel') : weird ? $('weird-groups') : $('main-groups');
     const bubble = style ? $('bubble-style') : weird ? $('bubble-weird') : $('bubble-taste');
@@ -221,7 +224,7 @@ const savedQuiz = () => { try { return JSON.parse(localStorage.getItem(QUIZ_KEY)
 // profile only reaches 100% after a second round of Niche or Not.
 function nextStep(r) {
   if (!r) return "Let's get to know you. Start with NICHE OR NOT: three artists you know, from three different genres.";
-  if (!r.who) return 'Next up: WHO ARE YOU? Click every artist you know.';
+  if (!whoDone(r)) return 'Next up: WHO ARE YOU? Click every artist you know.';
   if (!r.swipes) return 'MUSIC MATCHER is unlocked: like a dating app, but for music. Who do you actually like?';
   if (rounds(r) < 2) return "You're at 75%! Head back to NICHE OR NOT and add a few more artists to hit 100%.";
   return "100%! I know your style inside out. Come back to any quiz whenever you want sharper picks.";
@@ -239,6 +242,7 @@ async function useResult(result, note) {
   drawProfile();
   sayStyle(`${note} ${nextStep(result)}`);
   showQuizTaste(result);
+  loadWeird(); // new taste: new small artists, found in the background
   announce(`${describeWho(result)} Finding songs for you…`);
   const grids = document.querySelectorAll('#main-groups .grid[data-group]');
   grids.forEach((g) => g.classList.add('is-loading'));
@@ -301,6 +305,7 @@ initNiche({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult
 
 // "Music Matcher": the swipe quiz, unlocked by "Who are you?".
 const superQuiz = initSuper({ $, say: sayStyle, saved: savedQuiz, onDone: (result, n) => useResult(result, `${n} swipes in.`) });
+drawProfile(); // again, now that every quiz button knows whether it's locked
 
 function showQuizTaste(result) {
   profile = result;
@@ -339,6 +344,17 @@ function showRecs(recs) {
 
 let weirdFor = null; // the liked artists the current small-artist songs came from
 let weirdLoading = null;
+let weirdAgain = false; // your taste changed while a search was running: search again after
+let revealLater = false; // songs found while the tab was closed get their reveal when it opens
+const weirdShowing = () => !$('weird-groups').hidden && !$('songs-area').hidden;
+
+// The quiet reveal: the cards rise in one after another, across both rows.
+function revealWeird() {
+  const grids = document.querySelectorAll('#weird-groups .grid');
+  [...document.querySelectorAll('#weird-groups .card')].forEach((c, i) => c.style.setProperty('--i', i));
+  grids.forEach((g) => { g.classList.remove('is-revealing'); void g.offsetWidth; g.classList.add('is-revealing'); });
+  setTimeout(() => grids.forEach((g) => g.classList.remove('is-revealing')), 2200);
+}
 
 function likedArtists() {
   if (profile?.topArtists) return profile.topArtists.map((a) => a.name);
@@ -349,7 +365,8 @@ function likedArtists() {
 async function loadWeird() {
   const liked = likedArtists();
   const key = liked.join('|');
-  if (weirdFor === key || weirdLoading) return;
+  if (weirdFor === key) return;
+  if (weirdLoading) { weirdAgain = true; return; }
   const say = (text) => { $('weird-say').textContent = text; };
   const grids = document.querySelectorAll('#weird-groups .grid');
   say('Digging through the crates for artists almost nobody has found yet…');
@@ -357,12 +374,16 @@ async function loadWeird() {
   try {
     weirdLoading = findWeird(liked);
     const songs = await weirdLoading;
-    await Promise.all([...songs.tiny, ...songs.small].map(async (s) => { s.color = await coverColor(s); }));
+    // Show the cards right away; each one takes its cover's color as soon as that's read.
+    [...songs.tiny, ...songs.small].forEach((s) => { s.color = s.color || '#8b5cf6'; });
     initCards(announce, songs);
-    // A quiet reveal: the cards rise in one after another, across both rows.
-    [...document.querySelectorAll('#weird-groups .card')].forEach((c, i) => c.style.setProperty('--i', i));
-    grids.forEach((g) => { g.classList.remove('is-revealing'); void g.offsetWidth; g.classList.add('is-revealing'); });
-    setTimeout(() => grids.forEach((g) => g.classList.remove('is-revealing')), 2200);
+    [...songs.tiny, ...songs.small].forEach(async (s) => {
+      s.color = await coverColor(s);
+      const key = `${s.artist}|${s.title}`.toLowerCase();
+      document.querySelectorAll('#weird-groups .card').forEach((c) => { if (c.dataset.key === key) c.style.setProperty('--song', s.color); });
+    });
+    if (weirdShowing()) revealWeird();
+    else revealLater = true;
     $('g-tiny').parentElement.hidden = !songs.tiny.length;
     $('g-small').parentElement.hidden = !songs.small.length;
     weirdFor = key;
@@ -372,8 +393,13 @@ async function loadWeird() {
   } finally {
     weirdLoading = null;
     grids.forEach((g) => g.classList.remove('is-loading'));
+    if (weirdAgain) { weirdAgain = false; loadWeird(); }
   }
 }
+
+// Find the small artists in the background soon after the page opens, so Niche o'clock
+// is ready before anyone gets there.
+(window.requestIdleCallback || ((fn) => setTimeout(fn, 1200)))(() => loadWeird(), { timeout: 2500 });
 
 // Hover, focus or play a song and the guide says why it was picked.
 document.addEventListener('song-focus', ({ detail: song }) => {

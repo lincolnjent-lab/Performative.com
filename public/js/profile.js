@@ -4,13 +4,13 @@
 // you've told us about. Before any quiz it shows a faded preview of what will fill in.
 
 import { GENRES } from './artists.js';
-import { rounds } from './niche.js';
+import { rounds, whoDone } from './niche.js';
 
 const QUIZZES = [
-  { key: 'niche', name: 'NICHE OR NOT', todo: 'Three artists, three genres' },
-  { key: 'who', name: 'WHO ARE YOU?', todo: 'Click every artist you know' },
-  { key: 'super', name: 'MUSIC MATCHER', todo: 'Who you actually like' },
-  { key: 'again', name: 'NICHE OR NOT, round 2', todo: 'Come back and add more artists' }
+  { key: 'niche', name: 'NICHE OR NOT', todo: 'Three artists, three genres', start: 'nn-start' },
+  { key: 'who', name: 'WHO ARE YOU?', todo: 'Click every artist you know', start: 'who-start' },
+  { key: 'super', name: 'MUSIC MATCHER', todo: 'Who you actually like', start: 'ss-start' },
+  { key: 'again', name: 'NICHE OR NOT, round 2', todo: 'Come back and add more artists', start: 'nn-start' }
 ];
 const PREVIEW = [['Indie', 5], ['R&B', 4], ['Hip-Hop', 3], ['Folk', 2]];
 
@@ -19,7 +19,7 @@ export function renderProfile($, saved) {
   const pending = (() => { try { return JSON.parse(localStorage.getItem('freshfinds-super-v2') || '[]').length; } catch { return 0; } })();
   const done = {
     niche: rounds(r) >= 1,
-    who: Boolean(r && (r.who || !r.nicheOnly)),
+    who: whoDone(r),
     super: Boolean(r?.swipes),
     again: rounds(r) >= 2
   };
@@ -36,12 +36,31 @@ export function renderProfile($, saved) {
     const nextKey = QUIZZES.find((x) => !done[x.key])?.key;
     li.className = done[q.key] ? 'is-done' : q.key === nextKey ? 'is-next' : '';
     const status = done[q.key] ? 'Done' : q.key === 'super' && pending ? `${pending} swipe${pending === 1 ? '' : 's'} saved` : q.todo;
-    li.innerHTML = '<b aria-hidden="true"></b><span><strong></strong><small></small></span>';
+    // Each step is a button: click it to start that quiz (a locked one points at what's first).
+    li.innerHTML = '<button type="button" class="sp-go"><b aria-hidden="true"></b><span><strong></strong><small></small></span></button>';
+    const start = $(q.start);
+    const locked = start.disabled;
+    li.classList.toggle('is-locked', locked && !done[q.key]);
     li.querySelector('b').textContent = done[q.key] ? '✓' : String(QUIZZES.indexOf(q) + 1);
     li.querySelector('strong').textContent = q.name;
-    li.querySelector('small').textContent = status;
+    li.querySelector('small').textContent = locked && !done[q.key] ? 'Locked for now' : status;
+    li.querySelector('.sp-go').setAttribute('aria-label', `${q.name}: ${locked ? 'locked' : done[q.key] ? 'done, take it again' : 'start'}`);
+    li.querySelector('.sp-go').addEventListener('click', () => {
+      if (!start.disabled) return start.click();
+      // Locked: the quiz buttons' own note says what to finish first.
+      const note = document.querySelector('.style-start .ss-lock:not([hidden])');
+      if (!note) return;
+      note.classList.remove('is-flash');
+      void note.offsetWidth;
+      note.classList.add('is-flash');
+      note.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     return li;
   }));
+
+  // The quiz to take next is filled in on the quiz buttons too.
+  const nextKey = QUIZZES.find((x) => !done[x.key]);
+  ['nn-start', 'who-start', 'ss-start'].forEach((id) => $(id).classList.toggle('is-next', nextKey?.start === id));
 
   // Top genres: one bar each in the genre's own color, longest first, share of the total.
   const genres = (r?.genres?.length ? r.genres : PREVIEW).filter(([g, w]) => GENRES[g] && w > 0).slice(0, 5);

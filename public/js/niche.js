@@ -195,6 +195,8 @@ export function initNiche({ $, say, saved, onDone }) {
 // How many rounds of Niche or Not you've done (saved results from before rounds were
 // counted have niche > 0: that's one).
 export const rounds = (r) => r?.nicheRounds || (r?.niche ? 1 : 0);
+// Whether Who are you? is done (results from before the flag existed came only from it).
+export const whoDone = (r) => Boolean(r && (r.who || !r.nicheOnly));
 
 // What you told Niche or Not, on top of your saved taste (or a fresh one).
 export function merge(base, entries) {

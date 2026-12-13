@@ -860,14 +860,21 @@ footer strong { color: var(--text); }
 .sp-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .8s cubic-bezier(.2, .8, .3, 1); }
 .sp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 @media (max-width: 899px) { .sp-steps { grid-template-columns: 1fr 1fr; } }
-.sp-steps li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+.sp-steps li { display: flex; min-width: 0; border-radius: 12px; }
+.sp-go { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .04); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.sp-go:hover { background: rgba(255, 255, 255, .09); transform: translateY(-1px); }
+.sp-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sp-steps li.is-locked .sp-go { opacity: .55; cursor: not-allowed; }
+.sp-steps li.is-locked .sp-go:hover { transform: none; }
+.ss-lock.is-flash { animation: lock-flash .9s ease; }
+@keyframes lock-flash { 0%, 100% { color: var(--muted); } 30%, 60% { color: var(--accent); transform: translateY(-1px); } }
 .sp-steps b { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .25); color: var(--muted); font-size: .75rem; }
 .sp-steps li.is-done b { background: var(--accent); border-color: var(--accent); color: #000; }
 .sp-steps span { display: flex; flex-direction: column; min-width: 0; }
 .sp-steps strong { font-size: .74rem; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-steps small { color: var(--muted); font-size: .7rem; }
 .sp-steps li.is-done small { color: var(--accent); font-weight: 700; }
-.sp-steps li.is-next { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+.sp-steps li.is-next .sp-go { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent); }
 .sp-steps li.is-next b { border-color: var(--accent); color: var(--accent); }
 .sp-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
 .sp-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); }
@@ -1049,4 +1056,26 @@ footer strong { color: var(--text); }
 @media (max-width: 359px) {
   :root[data-service] header h1 { font-size: 1.45rem; }
   .about-btn { max-width: 96px; padding: 6px 8px; font-size: .74rem; }
+}
+
+/* ---- Quiz buttons: cards with a step number, so they don't look like the tabs above ---- */
+:root .style-start .quiz-pick .quiz-btn {
+  display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px;
+  border-radius: 16px; text-align: left; letter-spacing: 0;
+  background: rgba(255, 255, 255, .04); color: var(--text);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+:root .style-start .quiz-pick .quiz-btn.is-next { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 2px var(--accent), 0 10px 26px -14px var(--accent); }
+:root .style-start .quiz-pick .quiz-btn:disabled { opacity: .5; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .16); background: transparent; }
+.qb-num { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #000; font: 800 .95rem/1 "Space Grotesk", Inter, sans-serif; }
+.quiz-btn:disabled .qb-num { background: rgba(255, 255, 255, .12); color: var(--muted); font-size: 0; }
+.quiz-btn:disabled .qb-num::before { content: ""; width: 12px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.qb-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qb-text b { font: 800 clamp(.78rem, 2.6vw, 1.05rem)/1.1 "Space Grotesk", Inter, sans-serif; letter-spacing: .04em; overflow-wrap: anywhere; }
+.qb-text small { color: var(--muted); font: 600 .72rem/1.2 Inter, sans-serif; }
+.quiz-btn.is-next .qb-text small { color: var(--accent); }
+@media (max-width: 559px) {
+  :root .style-start .quiz-pick .quiz-btn { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; }
+  .qb-num { width: 24px; height: 24px; font-size: .8rem; }
+  .qb-text small { display: none; }
 }
