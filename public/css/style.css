@@ -962,6 +962,7 @@ footer strong { color: var(--text); }
 .about-drop.is-open { transform: none; opacity: 1; visibility: visible; clip-path: inset(0 0 0 0 round 14px); transition-delay: 0s; }
 .about-drop p { margin: 0 0 10px; line-height: 1.5; color: var(--text-2); }
 .about-drop .about-sign { margin: 0; color: var(--accent); font-weight: 700; font-style: italic; }
+.about-drop .about-note { margin-left: 18px; padding-left: 10px; border-left: 2px solid var(--accent); color: var(--text); font-weight: 600; }
 .help-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 
 /* ---- Apple Music background dots (dots.js) ---- */
