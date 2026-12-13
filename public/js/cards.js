@@ -4,13 +4,15 @@ import { getService, serviceText, onServiceChange } from './service.js';
 import { preview, forget } from './player.js';
 import { linkNow, findLink } from './links.js';
 import { fans } from './weird.js';
+import { isLiked, toggleLike } from './album.js';
 
-// Song cards: click to flip toward the side you clicked. Real songs have a play button
+// Song cards: click to flip the card over, bottom up. Real songs have a play button
 // in the middle of the cover for their 30-second preview. Every button works on one press.
 // Hovering, focusing or playing a song sends a "song-focus" event so the guide can say why it was picked.
 //   Open in Apple    opens the song in Apple Music (or an Apple Music search if it isn't found);
 //                    in Spotify mode it's "Open in Spotify" and opens a Spotify search for the song
-//   Already heard it swaps in another song by the same (familiar) artist
+//   I like it        a heart pops and the song goes on your album (Know your style);
+//                    press again to take it off
 //   Something Else   rejects the artist and swaps in a song by a different artist
 
 const STORE = 'freshfinds-feedback-v2';
@@ -74,7 +76,7 @@ function makeCard(first, pool, announce, group) {
         </button>
         <div class="back-actions">
           ${action('apple', serviceText('open'))}
-          ${action('heard', 'Already heard it')}
+          ${action('like', 'I like it')}
           ${action('familiar', 'Something Else')}
         </div>
       </div>
@@ -111,6 +113,7 @@ function makeCard(first, pool, announce, group) {
     play.hidden = !s.preview;
     card.classList.toggle('has-preview', Boolean(s.preview));
     play.setAttribute('aria-label', `Play a preview of ${s.title}`);
+    showLike();
     refreshLink();
   }
 
@@ -140,8 +143,9 @@ function makeCard(first, pool, announce, group) {
   });
 
   const isFlipped = () => Math.abs(angle / 180) % 2 === 1;
-  function turn(toLeft) {
-    angle += toLeft ? -180 : 180;
+  // Always the same way: the bottom edge comes up and over.
+  function turn() {
+    angle += 180;
     flip.style.setProperty('--turn', `${angle}deg`);
     front.inert = isFlipped();
     play.inert = isFlipped();
@@ -149,21 +153,24 @@ function makeCard(first, pool, announce, group) {
     back.inert = !isFlipped();
     (isFlipped() ? back.querySelector('.back-btn') : front).focus({ preventScroll: true });
   }
-  // Pressing the left half pushes that side away (the card turns right), and vice versa.
-  // Keyboard presses have no position, so they turn the card to the right.
-  const sideOf = (e, el) => {
-    const r = el.getBoundingClientRect();
-    return e.detail === 0 ? true : e.clientX - r.left < r.width / 2;
-  };
-
-  front.addEventListener('click', (e) => turn(sideOf(e, front)));
+  front.addEventListener('click', () => turn());
   back.addEventListener('click', (e) => {
     if (e.target.closest('.back-btn')) return; // the action buttons don't flip
-    turn(sideOf(e, back));
+    turn();
   });
   back.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') turn(true);
+    if (e.key === 'Escape') turn();
   });
+
+  // I like it: shows whether this song is already on your album.
+  function showLike() {
+    const likeBtn = card.querySelector('.back-btn[data-act="like"]');
+    if (!likeBtn) return;
+    const on = isLiked(song);
+    likeBtn.setAttribute('aria-pressed', String(on));
+    likeBtn.querySelector('.back-label').textContent = on ? 'Liked' : 'I like it';
+  }
+  document.addEventListener('album-change', () => showLike());
 
   const tellWhy = () => { if (song.why) document.dispatchEvent(new CustomEvent('song-focus', { detail: song })); };
   front.addEventListener('mouseenter', tellWhy);
@@ -190,20 +197,11 @@ function makeCard(first, pool, announce, group) {
       // It's a real link, so the browser (or the app) takes it from here.
       announce(`Opening ${song.title} in ${getService() === 'spotify' ? 'Spotify' : 'Apple Music'}.`);
     },
-    async heard(btn) {
-      const was = song;
-      state.heard.push(keyOf(was));
-      save();
-      // Another song by the same artist; if they're all used up, another familiar pick from this group.
-      const sameArtist = () => pool.find((s) => s.artist === was.artist && isFree(s));
-      let next = sameArtist() || pool.find(isFree);
-      if (!sameArtist()) {
-        await topUp(btn, { artist: was.artist, genre: was.genre });
-        next = sameArtist() || pool.find(isFree);
-      }
-      if (song !== was) return; // the card already moved on
-      if (!next) return flash(btn, 'Try again in a bit');
-      replaceWith(next, `Skipped ${was.title}. Here's ${next.title} by ${next.artist}.`);
+    like() {
+      const on = toggleLike(song);
+      showLike();
+      if (on) heartPop(card);
+      announce(on ? `Saved ${song.title} to your album.` : `Took ${song.title} off your album.`);
     },
     async familiar(btn) {
       const was = song;
@@ -241,7 +239,7 @@ function makeCard(first, pool, announce, group) {
   back.querySelectorAll('.back-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (btn.classList.contains('is-finding')) return; // still looking for more
-      if (btn.dataset.act !== 'apple') {
+      if (btn.dataset.act === 'familiar') {
         btn.classList.add('is-go');
         setTimeout(() => btn.classList.remove('is-go'), 350);
       }
@@ -276,7 +274,22 @@ function action(act, label) {
   if (act === 'apple') {
     return `<a class="back-btn" data-act="${act}" href="#" target="_blank" rel="noopener"><span class="back-label">${label}</span></a>`;
   }
-  return `<button class="back-btn" type="button" data-act="${act}"><span class="back-label">${label}</span></button>`;
+  const heart = act === 'like' ? '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"></path></svg>' : '';
+  const pressed = act === 'like' ? ' aria-pressed="false"' : '';
+  return `<button class="back-btn" type="button" data-act="${act}"${pressed}>${heart}<span class="back-label">${label}</span></button>`;
+}
+
+// A heart pops up out of the card and floats away, with a few small ones around it.
+function heartPop(card) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.createElement('span');
+  layer.className = 'heart-pop';
+  layer.setAttribute('aria-hidden', 'true');
+  const path = '<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"></path>';
+  layer.innerHTML = `<svg class="big" viewBox="0 0 24 24">${path}</svg>` + [-1, 1, -0.4, 0.5].map((x, i) =>
+    `<svg class="small" viewBox="0 0 24 24" style="--x:${x * 46}px;--d:${120 + i * 70}ms">${path}</svg>`).join('');
+  card.append(layer);
+  setTimeout(() => layer.remove(), 1300);
 }
 
 function flash(btn, text) {

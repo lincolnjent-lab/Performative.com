@@ -3,6 +3,7 @@ import { initService, serviceText, onServiceChange } from './service.js';
 import { setAccent } from './accent.js';
 import { initMascot } from './mascot.js';
 import { initCards, setMore, reshuffle } from './cards.js';
+import { initAlbum } from './album.js';
 import { initBoombox } from './boombox.js';
 import { initWho, describeWho, welcome } from './who.js';
 import { initUploadHelp } from './upload-help.js';
@@ -177,6 +178,7 @@ dialButtons.forEach((btn) => {
 // ---- Song cards and the boombox ----
 
 initCards(announce);
+initAlbum($); // the songs you liked, at the bottom of Know your style
 
 // A row that runs out of songs asks here for more, so there's always another pick.
 // Niche o'clock rows dig up more small artists; the others find new artists in their genres.
@@ -340,6 +342,10 @@ async function loadWeird() {
     const songs = await weirdLoading;
     await Promise.all([...songs.tiny, ...songs.small].map(async (s) => { s.color = await coverColor(s); }));
     initCards(announce, songs);
+    // A quiet reveal: the cards rise in one after another, across both rows.
+    [...document.querySelectorAll('#weird-groups .card')].forEach((c, i) => c.style.setProperty('--i', i));
+    grids.forEach((g) => { g.classList.remove('is-revealing'); void g.offsetWidth; g.classList.add('is-revealing'); });
+    setTimeout(() => grids.forEach((g) => g.classList.remove('is-revealing')), 2200);
     $('g-tiny').parentElement.hidden = !songs.tiny.length;
     $('g-small').parentElement.hidden = !songs.small.length;
     weirdFor = key;
