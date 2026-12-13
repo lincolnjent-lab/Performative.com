@@ -112,7 +112,7 @@ const mascot = initMascot({ guy: $('guy'), track: $('track'), bubble: $('bubble'
 onServiceChange(() => mascot.moveTo(dialButtons.find((b) => b.getAttribute('aria-pressed') === 'true') || dialButtons[0], false));
 
 // Modes: "songs" (Play it safe), "style" (Know your style) and "weird" (Niche o'clock).
-const ORDER = { songs: 0, style: 1, weird: 2 };
+const ORDER = { style: 0, songs: 1, weird: 2 }; // left to right on the dial
 let currentMode = 'songs';
 
 // Switching tabs: the new tab's content glides in from the side of the tab you picked

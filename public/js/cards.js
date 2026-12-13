@@ -11,8 +11,8 @@ import { isLiked, toggleLike } from './album.js';
 // Hovering, focusing or playing a song sends a "song-focus" event so the guide can say why it was picked.
 //   Open in Apple    opens the song in Apple Music (or an Apple Music search if it isn't found);
 //                    in Spotify mode it's "Open in Spotify" and opens a Spotify search for the song
-//   I like it        a heart pops and the song goes on your album (Know your style);
-//                    press again to take it off
+//   I like it        the card turns into a heart that says "Saved", the song goes on your
+//                    album (Know your style), and a new song takes its place
 //   Something Else   rejects the artist and swaps in a song by a different artist
 
 const STORE = 'freshfinds-feedback-v2';
@@ -21,7 +21,7 @@ const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 const keyOf = (s) => `${s.artist}|${s.title}`.toLowerCase();
 
 const shown = new Set(); // songs on screen right now
-const isFree = (s) => !shown.has(keyOf(s)) && !state.heard.includes(keyOf(s)) && !state.rejected.includes(s.artist);
+const isFree = (s) => !shown.has(keyOf(s)) && !state.heard.includes(keyOf(s)) && !state.rejected.includes(s.artist) && !isLiked(s);
 
 // Rename and re-point the "Open in …" links when the service changes.
 onServiceChange(() => {
@@ -113,7 +113,6 @@ function makeCard(first, pool, announce, group) {
     play.hidden = !s.preview;
     card.classList.toggle('has-preview', Boolean(s.preview));
     play.setAttribute('aria-label', `Play a preview of ${s.title}`);
-    showLike();
     refreshLink();
   }
 
@@ -162,15 +161,6 @@ function makeCard(first, pool, announce, group) {
     if (e.key === 'Escape') turn();
   });
 
-  // I like it: shows whether this song is already on your album.
-  function showLike() {
-    const likeBtn = card.querySelector('.back-btn[data-act="like"]');
-    if (!likeBtn) return;
-    const on = isLiked(song);
-    likeBtn.setAttribute('aria-pressed', String(on));
-    likeBtn.querySelector('.back-label').textContent = on ? 'Liked' : 'I like it';
-  }
-  document.addEventListener('album-change', () => showLike());
 
   const tellWhy = () => { if (song.why) document.dispatchEvent(new CustomEvent('song-focus', { detail: song })); };
   front.addEventListener('mouseenter', tellWhy);
@@ -197,11 +187,26 @@ function makeCard(first, pool, announce, group) {
       // It's a real link, so the browser (or the app) takes it from here.
       announce(`Opening ${song.title} in ${getService() === 'spotify' ? 'Spotify' : 'Apple Music'}.`);
     },
-    like() {
-      const on = toggleLike(song);
-      showLike();
-      if (on) heartPop(card);
-      announce(on ? `Saved ${song.title} to your album.` : `Took ${song.title} off your album.`);
+    async like(btn) {
+      if (card.classList.contains('is-saving')) return;
+      const was = song;
+      if (!isLiked(was)) toggleLike(was);
+      // The card folds into a heart that says "Saved"; meanwhile the next song is picked.
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const heart = still ? null : savedHeart(card);
+      const waited = new Promise((r) => setTimeout(r, still ? 0 : 1000));
+      const onScreen = () => new Set([...shown].map((k) => k.split('|')[0]));
+      const fresh = () => pool.find((s) => isFree(s) && !onScreen().has(s.artist.toLowerCase()));
+      if (!fresh()) await topUp(btn, {});
+      await waited;
+      const next = fresh() || pool.find(isFree);
+      if (next && song === was) replaceWith(next, `Saved ${was.title} to your album. Here's ${next.title} by ${next.artist}.`);
+      else announce(`Saved ${was.title} to your album.`);
+      if (heart) {
+        heart.classList.add('is-out');
+        card.classList.remove('is-saving');
+        setTimeout(() => heart.remove(), 450);
+      }
     },
     async familiar(btn) {
       const was = song;
@@ -274,22 +279,18 @@ function action(act, label) {
   if (act === 'apple') {
     return `<a class="back-btn" data-act="${act}" href="#" target="_blank" rel="noopener"><span class="back-label">${label}</span></a>`;
   }
-  const heart = act === 'like' ? '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"></path></svg>' : '';
-  const pressed = act === 'like' ? ' aria-pressed="false"' : '';
-  return `<button class="back-btn" type="button" data-act="${act}"${pressed}>${heart}<span class="back-label">${label}</span></button>`;
+  return `<button class="back-btn" type="button" data-act="${act}"><span class="back-label">${label}</span></button>`;
 }
 
-// A heart pops up out of the card and floats away, with a few small ones around it.
-function heartPop(card) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+// "I like it": the card shrinks away and a heart in its color grows in its place, saying "Saved".
+function savedHeart(card) {
   const layer = document.createElement('span');
-  layer.className = 'heart-pop';
+  layer.className = 'saved-heart';
   layer.setAttribute('aria-hidden', 'true');
-  const path = '<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"></path>';
-  layer.innerHTML = `<svg class="big" viewBox="0 0 24 24">${path}</svg>` + [-1, 1, -0.4, 0.5].map((x, i) =>
-    `<svg class="small" viewBox="0 0 24 24" style="--x:${x * 46}px;--d:${120 + i * 70}ms">${path}</svg>`).join('');
+  layer.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s-8.2-5-8.2-11.1A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 8.2 2.9C20.2 16 12 21 12 21Z"></path></svg><b>Saved</b>';
   card.append(layer);
-  setTimeout(() => layer.remove(), 1300);
+  card.classList.add('is-saving');
+  return layer;
 }
 
 function flash(btn, text) {
