@@ -36,6 +36,7 @@ onServiceChange(() => {
 // Only the grids named in `songs` are refilled; the others keep their cards.
 // When a grid's songs run out, `more(group, ask)` finds new ones, so picks never run dry.
 let more = null;
+const SHOW = 4; // cards per row: 2 by 2 on phones, 4 across on wider screens
 export function setMore(fn) { more = fn; }
 
 export function initCards(announce, songs = POOL) {
@@ -46,7 +47,7 @@ export function initCards(announce, songs = POOL) {
     const picks = [];
     // One song per artist to start, skipping anything already heard or rejected.
     for (const s of pool) {
-      if (picks.length === 3) break;
+      if (picks.length === SHOW) break;
       if (isFree(s) && !picks.some((p) => p.artist === s.artist)) { picks.push(s); shown.add(keyOf(s)); }
     }
     grid.replaceChildren(...picks.map((song) => makeCard(song, pool, announce, grid.dataset.group)));

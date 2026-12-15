@@ -12,7 +12,7 @@ export const TINY = 1000;
 export const SMALL = 25000;
 const SEEDS = 4;      // artists you like that we start from
 const HOPS = 5;       // steps away from each one
-const PER_GROUP = 8;  // songs per row (3 show; the rest swap in)
+const PER_GROUP = 8;  // songs per row (4 show; the rest swap in)
 const MIN_FANS = 10;  // fewer and it's usually an empty or duplicate page
 
 const shuffle = (list) => list.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
