@@ -1,382 +1,285 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Performative.com · Music Discovery</title>
-  <meta name="description" content="Upload your Apple Music history and discover songs you've never heard.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@700&family=Figtree:wght@400;600;700;900&display=swap">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/apple.css">
-  <link rel="stylesheet" href="css/spotify.css">
-  <script>try { document.documentElement.dataset.service = localStorage.getItem("freshfinds-service") || "apple"; } catch (e) {}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lincoln Jent · BMIS 235 Final Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@800&family=Montserrat:wght@800&family=Poppins:ital,wght@0,600;0,700;1,800;1,900&family=Tinos&display=swap" rel="stylesheet">
+<style>
+  /* One 16:9 slide (1456 x 816, the size of the original), scaled to fit any window. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: Tinos, "Times New Roman", serif; color: #fff; }
+  .stage { position: relative; width: 1456px; height: 816px; transform-origin: center; flex: none; }
+  .slide {
+    position: absolute; inset: 0; overflow: hidden; background: #000;
+    opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s, transform .6s ease;
+    transform: translateX(40px);
+  }
+  .slide.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .6s ease, transform .6s ease; }
+  .slide.is-left { transform: translateX(-40px); }
+
+  /* The glowing red-orange shape on the right, built from blurred blobs. */
+  .glow { position: absolute; inset: 0; pointer-events: none; filter: blur(42px); }
+  .glow i { position: absolute; display: block; border-radius: 50%; }
+  .glow .a { left: 640px; top: 230px; width: 330px; height: 520px; background: #ff1a0e; transform: rotate(-14deg); }
+  .glow .b { left: 760px; top: 440px; width: 700px; height: 520px; background: radial-gradient(closest-side, #ff8a4c, #ff3b12 65%, #e10e06); }
+  .glow .c { left: 1160px; top: 80px; width: 360px; height: 520px; background: radial-gradient(closest-side, #ff6a38, #f2190a 70%); }
+  .glow .d { left: 1020px; top: -170px; width: 300px; height: 360px; background: #d40d05; opacity: .85; }
+  .glow .e { left: 930px; top: 520px; width: 420px; height: 300px; background: #ffb07a; opacity: .75; }
+  .glow .f { left: 560px; top: 560px; width: 260px; height: 300px; background: #ff2a12; opacity: .9; }
+  .glow .g { left: 1280px; top: 600px; width: 300px; height: 300px; background: #ff4a1c; }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Header: name, dotted rule, course tag */
+  .name { position: absolute; left: 82px; top: 62px; margin: 0; font: 400 92px/1 Anton, Impact, sans-serif; letter-spacing: -.5px; }
+  .rule { position: absolute; left: 82px; right: 86px; top: 168px; border-top: 3px dotted #fff; }
+  .tag { position: absolute; right: 86px; top: 143px; margin: 0; font: italic 900 18px/1 Poppins, sans-serif; letter-spacing: .2px; }
+  .site { position: absolute; right: 82px; top: 98px; margin: 0; font: italic 900 34px/1 Poppins, sans-serif; letter-spacing: .3px; }
+
+  /* Left column: three headed sections */
+  .sec { position: absolute; left: 97px; width: 780px; }
+  .sec h2 { margin: 0 0 18px; font: 800 26px/1 Archivo, "Arial Black", sans-serif; letter-spacing: -.6px; }
+  .sec p { margin: 0 0 0 10px; max-width: 750px; font-size: 31.5px; line-height: 1.04; }
+  .s1 { top: 226px; } .s2 { top: 381px; } .s3 { top: 603px; }
+
+  /* Right column: the two cards */
+  .card {
+    position: absolute; left: 971px; width: 452px; padding: 22px 24px 0;
+    border: 2.5px solid #0b0302; border-radius: 34px; color: #fff; text-decoration: none; cursor: pointer;
+    background: rgba(40, 6, 4, .72); backdrop-filter: blur(2px);
+    transition: transform .35s cubic-bezier(.2, .8, .3, 1), box-shadow .35s ease, background .35s ease;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-6px) scale(1.02); box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .8); outline: none; }
+  .card:focus-visible { box-shadow: 0 0 0 4px #fff; }
+  .card small { display: block; font: 400 17px/1 Inter, Arial, sans-serif; letter-spacing: .2px; }
+  .card b { display: block; margin: 22px 0 8px; font: 700 45px/1 Poppins, sans-serif; letter-spacing: .3px; }
+  .card span { display: block; margin-left: 6px; font-size: 28px; line-height: 1; }
+  .card .arrow { display: inline-block; transition: transform .35s ease; }
+  .card:hover .arrow { transform: translateX(8px); }
+  .c1 { top: 259px; height: 218px; background: rgba(48, 4, 2, .78); }
+  .c2 { top: 523px; height: 218px; background: rgba(70, 34, 22, .82); }
+
+
+
+  /* Slide two */
+  .two { background: #000; }
+  .glow2 { position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(60% 55% at 78% 110%, #ff1205 0%, #d40c04 22%, rgba(140, 6, 2, .75) 45%, transparent 75%),
+      radial-gradient(45% 60% at -5% 75%, rgba(90, 4, 2, .8), transparent 70%),
+      linear-gradient(180deg, #000 0%, #0b0101 60%, #1a0201 100%); }
+  .box { position: absolute; top: 235px; width: 390px; height: 190px; padding: 24px 20px 0 22px; border: 2.5px solid #050101; border-radius: 26px; background: linear-gradient(180deg, #252121, #1c1919); }
+  .box h2 { margin: 0 0 12px 4px; font: 800 26px/.95 Montserrat, "Arial Black", sans-serif; letter-spacing: 1.6px; }
+  .box p { margin: 0; font-size: 26px; line-height: .93; }
+  .b1 { left: 77px; } .b2 { left: 532px; } .b3 { left: 988px; height: 218px; }
+  .pill { position: absolute; width: 391px; height: 72px; border: 2.5px solid #050101; border-radius: 22px; background: #1f1b1b; color: #fff; font: 800 25px/1 Archivo, "Arial Black", sans-serif; letter-spacing: -.3px; cursor: pointer; transition: transform .3s cubic-bezier(.2, .8, .3, 1), background .3s ease, box-shadow .3s ease; }
+  .pill:hover, .pill:focus-visible { transform: translateY(-4px) scale(1.02); background: #2e2626; box-shadow: 0 18px 36px -16px rgba(0, 0, 0, .9); outline: none; }
+  .pill:focus-visible { box-shadow: 0 0 0 3px #fff; }
+  .p-spotify { left: 532px; top: 448px; }
+  .p-data { left: 988px; top: 475px; }
+  .p-shots { left: 988px; top: 568px; background: #2a1d1c; }
+  .p-quiz { left: 988px; top: 662px; background: #351c1a; }
+  .home { left: 76px; top: 700px; height: 74px; background: #d6463a; }
+  .home:hover, .home:focus-visible { background: #e65448; }
+  .logo2 { position: absolute; left: 586px; top: 549px; width: 283px; height: 238px; object-fit: cover; border: 3px solid #000; }
+
+  /* Pop-ups */
+  .pop { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(0, 0, 0, .62); backdrop-filter: blur(3px); animation: pop-fade .3s ease both; }
+  .pop[hidden] { display: none; }
+  .pop-card { position: relative; width: 820px; padding: 34px 40px 36px; border: 2.5px solid #050101; border-radius: 30px; background: linear-gradient(180deg, #2a2323, #1b1717); box-shadow: 0 40px 90px -30px #000; animation: pop-in .4s cubic-bezier(.2, .9, .3, 1.15) both; }
+  .pop-card.wide { width: 1240px; }
+  .pop-card.split { width: 1180px; display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; }
+  .pop-shot { display: block; height: 640px; width: auto; border-radius: 18px; border: 2px solid #000; box-shadow: 0 16px 30px -16px #000; }
+  .pop-card h2 { margin: 0 0 16px; font: 800 30px/1 Montserrat, "Arial Black", sans-serif; letter-spacing: 1.6px; }
+  .pop-lead { margin: 0 0 16px; font-size: 26px; line-height: 1.1; }
+  .pop-card ul { margin: 0; padding-left: 26px; font-size: 24px; line-height: 1.15; }
+  .pop-card li { margin-bottom: 12px; }
+  .pop-card li b { font: 800 21px/1 Archivo, sans-serif; letter-spacing: -.2px; margin-right: 6px; }
+  .pop-card .steps { list-style: none; padding: 0; }
+  .pop-card .steps b { display: block; margin-bottom: 4px; color: #ff5a44; }
+  .pop-x { position: absolute; right: 18px; top: 16px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .08); color: #fff; font-size: 20px; cursor: pointer; }
+  .pop-x:hover { background: rgba(255, 255, 255, .18); }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .shots figure { margin: 0; }
+  .shots img { display: block; width: 100%; border-radius: 12px; border: 2px solid #000; box-shadow: 0 16px 30px -16px #000; }
+  .shots figcaption { margin-top: 10px; font: 800 18px/1 Archivo, sans-serif; text-align: center; }
+  @keyframes pop-fade { from { opacity: 0; } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+
+  /* Little controls under the slide */
+  .nav { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 8px; align-items: center; font: 600 13px/1 Inter, Arial, sans-serif; color: rgba(255, 255, 255, .55); z-index: 5; }
+  .nav button { width: 34px; height: 34px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 50%; background: rgba(0, 0, 0, .5); color: #fff; cursor: pointer; font-size: 16px; }
+  .nav button:hover { background: rgba(255, 255, 255, .15); }
+  @media print { .nav { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide, .card, .card .arrow { transition: none; } }
+</style>
 </head>
 <body>
-  <div class="accent-bar" aria-hidden="true"></div>
+<div class="stage" id="stage">
 
-  <main>
-    <header>
-      <div class="brand">
-        <div class="service" role="group" aria-label="Music service">
-          <button type="button" data-service="apple" aria-pressed="true">Apple Music</button>
-          <button type="button" data-service="spotify" aria-pressed="false">Spotify</button>
-        </div>
-        <h1>Performative<span>.com</span></h1>
-      </div>
-      <div class="about-wrap">
-        <button class="btn-outline about-btn" type="button" id="about-open" aria-expanded="false" aria-controls="about">Who made this? <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
-        <div class="about-drop" id="about" role="region" aria-labelledby="about-open">
-          <p>A Business Management Information Systems student was fed up with relistening to the same songs over and over again til he got sick of them. The creator does not affiliate himself with the "performative" stereotype. Made with AI.</p>
-          <p class="about-note">Support small musicians.</p>
-          <p class="about-sign">-lincoln jent</p>
-        </div>
-      </div>
-    </header>
+  <!-- Slide 1: the pitch -->
+  <section class="slide is-on" aria-label="Slide 1: the pitch">
+    <div class="glow" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><i class="e"></i><i class="f"></i><i class="g"></i></div>
+    <div class="grain" aria-hidden="true"></div>
+    <h1 class="name">Lincoln Jent</h1>
+    <div class="rule"></div>
+    <p class="site">PERFORMATIVE.COM</p>
+    <p class="tag">BMIS 235 - FINAL PROJECT</p>
 
-    <section class="host" aria-label="Your guide">
-      <div class="bubble" id="bubble">
-        <div id="bubble-taste">
-          <h2 class="label" id="taste-label">Your taste</h2>
-          <div id="taste-empty" class="taste-body">
-            <p id="taste-ask">Hey! Show me your Apple Music export.</p>
-            <div class="actions">
-              <button class="btn-solid" type="button" data-pick-file>Upload export</button>
-              <button class="btn-outline" type="button" id="take-quiz">Take a quiz</button>
-              <button class="btn-outline" type="button" id="try-sample">Try sample data</button>
-            </div>
-          </div>
-          <div id="taste-full" class="taste-body" hidden>
-            <ul class="chips" id="artist-chips"></ul>
-            <p id="taste-summary"></p>
-            <p class="why-line" id="taste-why" aria-live="polite" hidden></p>
-            <p class="stats" id="taste-stats"></p>
-          </div>
-          <p class="error" id="upload-error" role="alert" hidden></p>
-        </div>
-        <div id="bubble-style" hidden>
-          <h2 class="label">Know your style</h2>
-          <p id="style-say" aria-live="polite">Let's get to know you. Up for a quick quiz?</p>
-        </div>
-        <div id="bubble-weird" hidden>
-          <h2 class="label">Niche o'clock</h2>
-          <p id="weird-say" aria-live="polite">Small artists, real people. Let me dig some up for you.</p>
-          <p class="why-line" id="weird-why" aria-live="polite" hidden></p>
-        </div>
-        <input type="file" id="file-input" accept=".csv,.json,text/csv,application/json" multiple hidden>
-      </div>
-      <div class="track" id="track">
-        <button class="guy" id="guy" type="button" aria-label="Poke the cassette guy">
-          <div class="guy-body">
-              <svg class="form-cassette" viewBox="0 0 120 100" aria-hidden="true">
-                <!-- No face: he shows how he feels with his whole body, his tape window and steam. -->
-                <g class="c-all">
-                  <rect x="5" y="12" width="110" height="74" rx="9" fill="#1c1c1e"></rect>
-                  <rect class="g-flush" x="5" y="12" width="110" height="74" rx="9" fill="#e8402f"></rect>
-                  <circle cx="11" cy="18" r="2" fill="#3a3a3d"></circle>
-                  <circle cx="109" cy="18" r="2" fill="#3a3a3d"></circle>
-                  <circle cx="11" cy="80" r="2" fill="#3a3a3d"></circle>
-                  <circle cx="109" cy="80" r="2" fill="#3a3a3d"></circle>
-                  <rect x="15" y="17" width="90" height="52" rx="4" fill="#f2e7c3"></rect>
-                  <path d="M15 21 a4 4 0 0 1 4 -4 H101 a4 4 0 0 1 4 4 V26 H15 Z" fill="#e8594f"></path>
-                  <rect x="15" y="26" width="90" height="2.4" fill="#2bb5c4"></rect>
-                  <rect x="19" y="20" width="6" height="4" rx="1" fill="#f2e7c3"></rect>
-                  <path d="M22 64 q5 -3 10 0 t10 0 t10 0 M72 64 h14 M90 64 h8" stroke="#9a8f74" stroke-width="1.3" fill="none" stroke-linecap="round"></path>
-                  <rect x="28" y="33" width="64" height="24" rx="12" fill="#0e0e10"></rect>
-                  <circle cx="44" cy="45" r="9.5" fill="#4a2f20"></circle>
-                  <circle cx="76" cy="45" r="7" fill="#4a2f20"></circle>
-                  <g class="g-reel"><circle cx="44" cy="45" r="5.2" fill="#f2e7c3"></circle><circle cx="44" cy="45" r="2.1" fill="#0e0e10"></circle><path d="M44 39.8 v2 M48.5 47.6 l-1.7 -1 M39.5 47.6 l1.7 -1" stroke="#0e0e10" stroke-width="1.6" stroke-linecap="round"></path></g>
-                  <g class="g-reel"><circle cx="76" cy="45" r="5.2" fill="#f2e7c3"></circle><circle cx="76" cy="45" r="2.1" fill="#0e0e10"></circle><path d="M76 39.8 v2 M80.5 47.6 l-1.7 -1 M71.5 47.6 l1.7 -1" stroke="#0e0e10" stroke-width="1.6" stroke-linecap="round"></path></g>
-                  <path class="c-lid" d="M27 32 H93 V42 L60 48.5 L27 42 Z" fill="#f2e7c3"></path>
-                  <path d="M28 86 L34 73 H86 L92 86 Z" fill="#2a2a2d"></path>
-                  <circle cx="42" cy="80" r="2.6" fill="#0e0e10"></circle>
-                  <circle cx="78" cy="80" r="2.6" fill="#0e0e10"></circle>
-                  <rect x="54.5" y="78" width="3.5" height="4.5" rx="1" fill="#0e0e10"></rect>
-                  <rect x="62" y="78" width="3.5" height="4.5" rx="1" fill="#0e0e10"></rect>
-                  <g class="g-steam"><circle cx="16" cy="8" r="4"></circle><circle cx="104" cy="8" r="4"></circle><circle cx="26" cy="5" r="3"></circle><circle cx="94" cy="5" r="3"></circle><circle class="p-big" cx="10" cy="2" r="5"></circle><circle class="p-big" cx="110" cy="2" r="5"></circle><circle class="p-big" cx="60" cy="4" r="4.5"></circle></g>
-                </g>
-              </svg>
-              <svg class="form-record" viewBox="0 0 120 100" aria-hidden="true">
-                <rect x="6" y="6" width="108" height="80" rx="11" fill="#161616"></rect>
-                <rect x="10" y="74" width="100" height="9" rx="3" fill="#f2e7c3"></rect>
-                <circle cx="20" cy="78.5" r="2.6" fill="#e8594f"></circle>
-                <circle cx="28" cy="78.5" r="2.6" fill="#e8594f"></circle>
-                <rect x="86" y="76" width="18" height="5" rx="1.5" fill="#e8594f"></rect>
-                <circle cx="91" cy="78.5" r="1.4" fill="#2bb5c4"></circle>
-                <g class="g-platter">
-                  <circle cx="54" cy="41" r="34" fill="#0b0b0b" stroke="#2c2c2c" stroke-width="1.5"></circle>
-                  <circle cx="54" cy="41" r="29" fill="none" stroke="#262626" stroke-width="1"></circle>
-                  <circle cx="54" cy="41" r="25" fill="none" stroke="#262626" stroke-width="1"></circle>
-                  <path d="M33 22 A28 28 0 0 1 54 13" stroke="#f2e7c3" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"></path>
-                  <path d="M75 60 A28 28 0 0 1 60 68" stroke="#f2e7c3" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".3"></path>
-                  <circle cx="54" cy="15" r="2.2" fill="#e8594f"></circle>
-                </g>
-                <circle cx="54" cy="41" r="20" fill="#e9b92d"></circle>
-                <circle cx="54" cy="41" r="17.5" fill="none" stroke="#c8961a" stroke-width="1.5"></circle>
-                <circle class="g-flush" cx="54" cy="41" r="20" fill="#e8402f"></circle>
-                <g class="g-arm">
-                  <path d="M101 17 L101 50 L88 62" stroke="#f2e7c3" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <rect x="83" y="59" width="8" height="6" rx="1.5" fill="#e8594f" transform="rotate(-45 87 62)"></rect>
-                  <circle cx="101" cy="17" r="6" fill="#f2e7c3"></circle>
-                  <circle cx="101" cy="17" r="2.6" fill="#e8594f"></circle>
-                </g>
-                <g class="g-steam"><circle cx="22" cy="2" r="4"></circle><circle cx="98" cy="2" r="4"></circle><circle cx="16" cy="-6" r="3"></circle><circle cx="104" cy="-6" r="3"></circle></g>
-              </svg>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <section class="dial-wrap" aria-labelledby="dial-label">
-      <h2 class="sr-only" id="dial-label">Discovery dial</h2>
-      <div class="dial" id="dial" role="group" aria-labelledby="dial-label">
-        <button type="button" aria-pressed="false" data-mode="style">Know your style</button>
-        <button type="button" aria-pressed="true" data-mode="songs">Play it safe</button>
-        <button type="button" aria-pressed="false" data-mode="weird">Niche o'clock</button>
-      </div>
-    </section>
-
-    <section class="style-panel" id="style-panel" aria-label="Know your style" hidden>
-      <div class="style-start" id="style-start">
-        <span class="quiz-pick" data-quiz="niche"><button class="who-btn quiz-btn" type="button" id="nn-start"><span class="qb-num" aria-hidden="true">1</span><span class="qb-text"><b>NICHE OR NOT</b><small>Start here</small></span></button></span>
-        <span class="quiz-pick" data-quiz="who"><button class="who-btn quiz-btn" type="button" id="who-start" disabled><span class="qb-num" aria-hidden="true">2</span><span class="qb-text"><b>WHO ARE YOU?</b><small>Who you know</small></span></button></span>
-        <span class="quiz-pick" data-quiz="super"><button class="who-btn quiz-btn" type="button" id="ss-start" disabled><span class="qb-num" aria-hidden="true">3</span><span class="qb-text"><b>MUSIC MATCHER</b><small>Who you like</small></span></button></span>
-        <p class="ss-lock" id="who-lock">Finish NICHE OR NOT first.</p>
-        <p class="ss-lock" id="ss-lock">Finish WHO ARE YOU? first.</p>
-        <section class="style-profile" id="style-profile" aria-labelledby="sp-title">
-          <div class="sp-head">
-            <h3 id="sp-title">Your style profile</h3>
-            <span class="sp-pct" id="sp-pct">0% complete</span>
-          </div>
-          <div class="sp-bar" role="progressbar" aria-labelledby="sp-title" aria-valuemin="0" aria-valuemax="100" id="sp-progress"><i id="sp-bar"></i></div>
-          <ul class="sp-steps" id="sp-steps"></ul>
-          <div class="sp-grid">
-            <div class="sp-card">
-              <h4>Top genres</h4>
-              <ol class="sp-genres" id="sp-genres"></ol>
-            </div>
-            <div class="sp-card">
-              <h4>So far</h4>
-              <dl class="sp-stats" id="sp-stats"></dl>
-            </div>
-          </div>
-          <div class="sp-card">
-            <h4>Artists you've told me about</h4>
-            <ul class="chips sp-artists" id="sp-artists"></ul>
-          </div>
-        </section>
-        <section class="album is-empty" id="album" aria-labelledby="album-title">
-          <div class="album-sleeve">
-            <div class="album-cover" id="album-cover" aria-hidden="true"></div>
-            <div class="album-head">
-              <h3 id="album-title">Your album</h3>
-              <p id="album-meta">No tracks yet</p>
-            </div>
-          </div>
-          <ol class="album-tracks" id="album-tracks"></ol>
-        </section>
-      </div>
-      <div class="who" id="who" hidden>
-        <div class="who-nudge" id="who-nudge" role="alertdialog" aria-labelledby="who-nudge-text" hidden>
-          <p id="who-nudge-text">Wanna improve the quiz? Show us 3 different genres</p>
-          <div class="who-nudge-actions">
-            <button class="btn-solid" type="button" id="who-change">Change one</button>
-            <button class="btn-outline" type="button" id="who-keep">Keep going</button>
-          </div>
-        </div>
-        <form id="who-form" autocomplete="off">
-          <h2 class="who-title" id="who-q">Three artists from different genres</h2>
-          <div class="who-inputs">
-            <input type="text" list="artist-list" aria-label="First artist" placeholder="Artist 1" maxlength="80">
-            <input type="text" list="artist-list" aria-label="Second artist" placeholder="Artist 2" maxlength="80">
-            <input type="text" list="artist-list" aria-label="Third artist" placeholder="Artist 3" maxlength="80">
-          </div>
-          <datalist id="artist-list"></datalist>
-          <p class="error" id="who-error" role="alert" hidden></p>
-          <button class="generate" type="submit">Next</button>
-        </form>
-        <div id="who-pick" hidden>
-          <h2 class="who-title">Click every artist you know</h2>
-          <div class="who-progress"><div class="who-track"><i id="who-bar"></i></div><span id="who-count" aria-live="polite">0 / 15</span></div>
-          <ul class="who-grid" id="who-grid"></ul>
-          <div class="who-actions">
-            <button class="icon-btn undo" type="button" id="who-undo" disabled aria-label="Undo the last step" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
-            <button class="btn-outline" type="button" id="who-shuffle">None of these</button>
-            <button class="btn-solid" type="button" id="who-done" hidden>Done</button>
-            <button class="no-likey" type="button" id="who-nolikey" aria-pressed="false" hidden>No Likey</button>
-          </div>
-        </div>
-        <button class="who-cancel" type="button" id="who-cancel">Cancel</button>
-      </div>
-      <div class="nn" id="nn" hidden>
-        <h2 class="who-title">Niche or Not</h2>
-        <p class="nn-intro" id="nn-intro"><strong>Start with three artists you know, from three different genres.</strong> Type one, hit Enter, repeat. Want to keep going? Add as many as you like. Three similar artists pop up next to each one: click the ones you know too.</p>
-        <form class="nn-form" id="nn-form" autocomplete="off">
-          <input type="text" id="nn-input" aria-label="An artist you know" placeholder="An artist you know" maxlength="80">
-          <button class="btn-solid" type="submit">Submit</button>
-        </form>
-        <p class="error" id="nn-error" role="alert" hidden></p>
-        <ul class="nn-list" id="nn-list"></ul>
-        <div class="who-actions">
-          <button class="btn-solid" type="button" id="nn-done" hidden>Done</button>
-          <button class="no-likey" type="button" id="nn-nolikey" aria-pressed="false" hidden>No Likey</button>
-        </div>
-        <button class="who-cancel" type="button" id="nn-cancel">Cancel</button>
-      </div>
-      <div class="ss" id="ss" hidden>
-        <div class="ss-rules" id="ss-rules">
-          <h2 class="who-title">How Music Matcher works</h2>
-          <p class="ss-bio">A dating app but for music? This isn't about if you know them, but which artists do you actually like?</p>
-          <ul class="ss-rule-list">
-            <li><b class="dir-right"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b><span><strong>Swipe right</strong> I like them</span></li>
-            <li><b class="dir-left"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b><span><strong>Swipe left</strong> Not for me</span></li>
-            <li><b class="dir-down"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b><span><strong>Swipe down</strong> Never heard of them</span></li>
-            <li><b class="dir-up"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b><span><strong>Swipe up</strong> Flip the card for their profile</span></li>
-          </ul>
-          <p class="ss-note">On a computer, drag the card, use the arrow keys or the buttons. Made a mistake? Hit undo. Keep going as long as you like: more swipes, sharper picks.</p>
-          <p class="ss-resume" id="ss-resume" hidden></p>
-          <button class="generate" type="button" id="ss-go">Start swiping</button>
-        </div>
-        <div class="ss-play" id="ss-play" hidden>
-          <div class="ss-top"><span id="ss-count" aria-live="polite">0 swiped</span><button class="icon-btn undo" type="button" id="ss-undo" disabled aria-label="Undo the last swipe" title="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><button class="btn-solid" type="button" id="ss-done">I'm done</button></div>
-          <p class="ss-remind" id="ss-remind" hidden>50 swipes! You can stop whenever you like.</p>
-          <div class="ss-deck" id="ss-deck"></div>
-          <div class="ss-buttons">
-            <button type="button" data-dir="left"><b class="dir-left"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b>Not for me</button>
-            <button type="button" data-dir="down"><b class="dir-down"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b>Never heard</button>
-            <button type="button" data-dir="up"><b class="dir-up"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b>Profile</button>
-            <button type="button" data-dir="right"><b class="dir-right"><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></b>Like them</button>
-          </div>
-        </div>
-        <button class="who-cancel" type="button" id="ss-cancel">Save for later</button>
-      </div>
-    </section>
-
-    <div id="songs-area">
-      <section aria-labelledby="songs-label">
-        <h2 class="label" id="songs-label" style="margin-bottom: 10px">Your fresh finds</h2>
-        <div class="groups" id="weird-groups" hidden>
-          <section class="group" aria-labelledby="g-tiny">
-            <h3 id="g-tiny">Almost nobody's heard these <span>under 1,000 fans</span></h3>
-            <ul class="grid" data-group="tiny"></ul>
-          </section>
-          <section class="group" aria-labelledby="g-small">
-            <h3 id="g-small">Still under the radar <span>under 25,000 fans</span></h3>
-            <ul class="grid" data-group="small"></ul>
-          </section>
-        </div>
-        <div class="groups" id="main-groups">
-        <section class="group" aria-labelledby="g-main">
-          <h3 id="g-main">From your main genres</h3>
-          <ul class="grid" data-group="main"></ul>
-        </section>
-        <section class="group" aria-labelledby="g-rare">
-          <h3 id="g-rare">From your rarer genres</h3>
-          <ul class="grid" data-group="rare"></ul>
-        </section>
-        <section class="group rarest" aria-labelledby="g-rarest">
-          <h3 id="g-rarest">Your rarest find</h3>
-          <div class="boom-stage">
-            <button class="boombox is-dusty" id="boombox" type="button">
-              <svg viewBox="0 0 640 400" role="img" aria-labelledby="boom-title">
-                <title id="boom-title">A dusty old boombox</title>
-                <defs>
-                  <filter id="dust-noise" x="0" y="0" width="100%" height="100%">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="4" result="n"></feTurbulence>
-                    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.62  0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 1.6 -0.55"></feColorMatrix>
-                  </filter>
-                  <clipPath id="boom-clip"><rect x="20" y="78" width="600" height="300" rx="24"></rect></clipPath>
-                  <pattern id="grille" width="14" height="14" patternUnits="userSpaceOnUse">
-                    <circle cx="7" cy="7" r="2.6" fill="#0b0b0b"></circle>
-                  </pattern>
-                </defs>
-
-                <!-- handle -->
-                <path class="b-body" d="M112 92 V38 Q112 22 128 22 H512 Q528 22 528 38 V92 H508 V44 H132 V92 Z"></path>
-                <rect class="b-grip" x="236" y="14" width="168" height="30" rx="6"></rect>
-                <path class="b-grip-lines" d="M262 18 v22 M290 18 v22 M350 18 v22 M378 18 v22"></path>
-
-                <!-- body -->
-                <rect class="b-body" x="20" y="78" width="600" height="300" rx="24"></rect>
-
-                <!-- speaker panels -->
-                <g class="b-speaker-side">
-                  <rect class="b-panel" x="38" y="96" width="156" height="262" rx="16"></rect>
-                  <rect class="b-vent" x="56" y="110" width="120" height="34" rx="6"></rect>
-                  <path class="b-vent-lines" d="M64 120 h104 M64 128 h104 M64 136 h104"></path>
-                  <rect class="b-switch" x="74" y="162" width="48" height="16" rx="4"></rect>
-                  <rect class="b-switch-knob" x="78" y="164" width="16" height="12" rx="2"></rect>
-                  <g class="b-speaker"><circle cx="116" cy="272" r="66" class="b-ring"></circle><circle cx="116" cy="272" r="56" fill="#151515"></circle><circle cx="116" cy="272" r="56" fill="url(#grille)"></circle></g>
-                </g>
-                <g class="b-speaker-side">
-                  <rect class="b-panel" x="446" y="96" width="156" height="262" rx="16"></rect>
-                  <rect class="b-vent" x="464" y="110" width="120" height="34" rx="6"></rect>
-                  <path class="b-vent-lines" d="M472 120 h104 M472 128 h104 M472 136 h104"></path>
-                  <g class="b-speaker"><circle cx="524" cy="272" r="66" class="b-ring"></circle><circle cx="524" cy="272" r="56" fill="#151515"></circle><circle cx="524" cy="272" r="56" fill="url(#grille)"></circle></g>
-                </g>
-
-                <!-- tape deck -->
-                <rect class="b-main" x="206" y="96" width="228" height="236" rx="10"></rect>
-                <path class="b-main-lines" d="M220 112 h32 M220 120 h32 M388 112 h32 M388 120 h32"></path>
-                <rect class="b-trim" x="250" y="106" width="140" height="122" rx="10"></rect>
-                <rect class="b-window" x="264" y="132" width="112" height="78" rx="6"></rect>
-                <g class="b-reel" style="transform-origin: 296px 171px"><circle cx="296" cy="171" r="15" class="b-reel-hub"></circle><path d="M296 158 v26 M283 171 h26" class="b-reel-spokes"></path></g>
-                <g class="b-reel" style="transform-origin: 344px 171px"><circle cx="344" cy="171" r="15" class="b-reel-hub"></circle><path d="M344 158 v26 M331 171 h26" class="b-reel-spokes"></path></g>
-                <!-- original badge: a double music note -->
-                <circle class="b-badge" cx="272" cy="120" r="10"></circle>
-                <path class="b-badge-note" d="M268 125 a2.6 2.6 0 1 1 0 -0.1 V114 l9 -2 v11 M277 123 a2.6 2.6 0 1 1 0 -0.1"></path>
-                <circle class="b-knob" cx="226" cy="190" r="9"></circle>
-                <rect class="b-keybed" x="244" y="244" width="152" height="34" rx="6"></rect>
-                <rect class="b-key" x="250" y="249" width="32" height="22" rx="3"></rect>
-                <rect class="b-key" x="286" y="249" width="32" height="22" rx="3"></rect>
-                <rect class="b-key" x="322" y="249" width="32" height="22" rx="3"></rect>
-                <rect class="b-key" x="358" y="249" width="32" height="22" rx="3"></rect>
-                <path class="b-main" d="M262 332 L292 300 H348 L378 332 Z"></path>
-                <path class="b-sticker" d="M276 326 l12 -14 v14 Z M364 326 l-12 -14 v14 Z"></path>
-                <path class="b-chin" d="M38 332 H602 V350 Q602 362 590 362 H50 Q38 362 38 350 Z"></path>
-
-                <!-- dust: noise film, cobweb, dust bunnies on the edges -->
-                <g class="b-dust" clip-path="url(#boom-clip)">
-                  <rect x="20" y="78" width="600" height="300" filter="url(#dust-noise)"></rect>
-                  <rect x="20" y="78" width="600" height="300" fill="#8c7b62" opacity=".28"></rect>
-                </g>
-                <g class="b-dust">
-                  <path d="M112 40 Q200 32 260 30 M380 30 Q460 32 528 40" class="b-dust-edge"></path>
-                  <path d="M40 84 Q160 76 300 82 Q460 74 600 84" class="b-dust-edge"></path>
-                </g>
-                <g class="b-web">
-                  <path d="M20 108 L74 78 M20 108 L56 122 M20 108 L40 150 M20 108 L82 96"></path>
-                  <path d="M30 102 Q36 112 32 120 M40 96 Q50 108 44 126 M52 90 Q64 104 54 132"></path>
-                  <path d="M620 330 L584 378 M620 330 L570 352 M620 330 L600 372"></path>
-                  <path d="M610 344 Q600 350 598 360 M600 336 Q588 348 590 366"></path>
-                </g>
-              </svg>
-              <span class="puffs" aria-hidden="true"></span>
-            </button>
-          </div>
-          <div class="reveal-card" id="reveal-card" hidden>
-            <span class="reveal-art" id="reveal-art"></span>
-            <div class="reveal-text">
-              <p class="reveal-title" id="reveal-title"></p>
-              <p class="reveal-artist" id="reveal-artist"></p>
-              <p class="reveal-meta" id="reveal-meta"></p>
-              <p class="reveal-why" id="reveal-why"></p>
-            </div>
-          </div>
-        </section>
-        </div>
-      </section>
-
-      <button class="generate" type="button" id="reshuffle">Reshuffle all songs</button>
+    <div class="sec s1">
+      <h2>THE PROBLEM</h2>
+      <p>I always find a song and constantly listen to it until it becomes unbearable to listen to.</p>
     </div>
-    <p class="sr-only" id="card-announce" aria-live="polite"></p>
-  </main>
+    <div class="sec s2">
+      <h2>HOW I FOUND IT</h2>
+      <p>When asking most platforms to make a station it traditionally finds popular songs / ones you already know. I also observed how often I crave to relisten to that same song.</p>
+    </div>
+    <div class="sec s3">
+      <h2>WHAT FIXED IT LOOKS LIKE</h2>
+      <p>By getting Claude to analyze my taste in music and what I’ve listened to, I can run it through a listener tracker and find me songs most platforms wouldn’t suggest.</p>
+    </div>
 
-  <footer>
-    Built by <strong>Lincoln Jent</strong> · BMIS 235
-  </footer>
+    <a class="card c1" href="/app/">
+      <small>CARD ONE</small>
+      <b>The Solution <span class="arrow" style="display:inline;margin:0;font:400 44px/1 Inter, Arial, sans-serif">→</span></b>
+      <span>Opens a link to<br>PERFORMATIVE.COM</span>
+    </a>
+    <a class="card c2" href="#takeaways" data-go="1">
+      <small>CARD TWO</small>
+      <b>Takeaways <span class="arrow" style="display:inline;margin:0;font:400 44px/1 Inter, Arial, sans-serif">→</span></b>
+      <span>What I learned from building<br>an app.</span>
+    </a>
+  </section>
 
-  <script type="module" src="js/app.js"></script>
+  <!-- Slide 2: takeaways (Card Two) -->
+  <section class="slide two" id="takeaways" aria-label="Slide 2: takeaways">
+    <div class="glow2" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <h1 class="name">Lincoln Jent</h1>
+    <div class="rule"></div>
+    <p class="tag">BMIS 235 - FINAL PROJECT</p>
+
+    <div class="box b1"><h2>WHAT DID THIS<br>MAKE ME THINK?</h2><p>That a good plan is outmatched by real life simulations.<br>Testing &gt; Prepping</p></div>
+    <div class="box b2"><h2>THE BIGGEST<br>LESSON?</h2><p>It’s extraordinarily difficult to compete with multi-million dollar companies like Spotify.</p></div>
+    <div class="box b3"><h2>THE HARDEST<br>PART?</h2><p>Getting data from services like Apple for free. The method to attain this data was near impossible.</p></div>
+
+    <button class="pill p-spotify" type="button" data-pop="spotify">NEW SPOTIFY FEATURE</button>
+    <img class="logo2" src="/deck/logo.png" alt="Performative.com logo">
+    <button class="pill p-data" type="button" data-pop="data">APPLE / SPOTIFY DATA</button>
+    <button class="pill p-shots" type="button" data-pop="shots">SCREENSHOTS</button>
+    <button class="pill p-quiz" type="button" data-pop="quizzes">QUIZZES</button>
+    <button class="pill home" type="button" data-go="0">← HOME PAGE</button>
+
+    <!-- Pop-ups for the four buttons -->
+    <div class="pop" id="pop-spotify" role="dialog" aria-modal="true" aria-labelledby="t-spotify" hidden>
+      <div class="pop-card split">
+        <img class="pop-shot" src="/deck/shot-spotify.jpg" alt="Spotify's new suggestion feature: add 5 songs that match the vibe from artists I've never heard">
+        <div>
+        <button class="pop-x" type="button" aria-label="Close">✕</button>
+        <h2 id="t-spotify">NEW SPOTIFY FEATURE</h2>
+        <p class="pop-lead">Spotify’s new AI adds songs similar to a handful you give it, including ones that aren’t very well known. Here’s what Performative does differently:</p>
+        <ul>
+          <li><b>You tell it directly.</b> Quizzes ask who you know, who you like and who you’ve never heard of, instead of guessing from what you play.</li>
+          <li><b>Small artists on purpose.</b> Niche o’clock digs for artists with under 1,000 or 25,000 fans and shows the count.</li>
+          <li><b>Every pick says why.</b> “Because you know SZA” or “Only 412 fans, sounds close to Clairo.”</li>
+          <li><b>No account or history needed,</b> and it works for Apple Music and Spotify users.</li>
+        </ul>
+        </div>
+      </div>
+    </div>
+    <div class="pop" id="pop-data" role="dialog" aria-modal="true" aria-labelledby="t-data" hidden>
+      <div class="pop-card">
+        <button class="pop-x" type="button" aria-label="Close">✕</button>
+        <h2 id="t-data">APPLE / SPOTIFY DATA</h2>
+        <p class="pop-lead">Neither Apple nor Spotify hands out your listening history for free. What the app uses instead:</p>
+        <ul>
+          <li><b>Your own export.</b> Upload the listening file Apple or Spotify lets you download from your privacy settings.</li>
+          <li><b>Apple’s free song search.</b> Real songs, covers and 30-second previews.</li>
+          <li><b>Deezer’s free public data.</b> Fan counts and similar artists, which power Niche o’clock.</li>
+          <li><b>Spotify keys stay secret.</b> They live on the server (Cloudflare), never in the page or on GitHub.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pop" id="pop-shots" role="dialog" aria-modal="true" aria-labelledby="t-shots" hidden>
+      <div class="pop-card wide">
+        <button class="pop-x" type="button" aria-label="Close">✕</button>
+        <h2 id="t-shots">SCREENSHOTS</h2>
+        <div class="shots">
+          <figure><img src="/deck/shot-home.jpg" alt="Play it safe: your taste and fresh finds"><figcaption>Play it safe</figcaption></figure>
+          <figure><img src="/deck/shot-style.jpg" alt="Know your style: the quizzes and your style profile"><figcaption>Know your style</figcaption></figure>
+          <figure><img src="/deck/shot-niche.jpg" alt="The Niche or Not quiz"><figcaption>Niche or Not</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="pop" id="pop-quizzes" role="dialog" aria-modal="true" aria-labelledby="t-quizzes" hidden>
+      <div class="pop-card">
+        <button class="pop-x" type="button" aria-label="Close">✕</button>
+        <h2 id="t-quizzes">QUIZZES</h2>
+        <p class="pop-lead">Three quizzes, in order. Each one unlocks the next.</p>
+        <ul class="steps">
+          <li><b>1 · NICHE OR NOT</b> Type three artists you know, from three different genres. Keep going if you like.</li>
+          <li><b>2 · WHO ARE YOU?</b> Four artists at a time: click every one you know.</li>
+          <li><b>3 · MUSIC MATCHER</b> A dating app for music. Swipe right if you like them, left if they’re not for you, down if you’ve never heard of them.</li>
+          <li><b>100%</b> only comes after a second round of Niche or Not.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="nav" aria-label="Slide controls">
+  <span id="page">1 / 2</span>
+  <button type="button" id="prev" aria-label="Previous slide">‹</button>
+  <button type="button" id="next" aria-label="Next slide">›</button>
+</div>
+
+<script>
+  let open = null; // the pop-up showing on slide two, if any
+  // Scale the 1456 x 816 slide to fill the window, letterboxed.
+  const stage = document.getElementById('stage');
+  const fit = () => { const s = Math.min(innerWidth / 1456, innerHeight / 816); stage.style.transform = `scale(${s})`; };
+  addEventListener('resize', fit); fit();
+
+  // Two slides: arrow keys, the buttons, or Card Two / Back.
+  const slides = [...document.querySelectorAll('.slide')];
+  let at = 0;
+  function go(i) {
+    pop(null);
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i === at) return;
+    slides[at].classList.remove('is-on');
+    slides[at].classList.toggle('is-left', i > at);
+    slides[i].classList.remove('is-left');
+    slides[i].classList.add('is-on');
+    at = i;
+    document.getElementById('page').textContent = `${at + 1} / ${slides.length}`;
+    history.replaceState(null, '', at ? '#takeaways' : '#');
+  }
+  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(+a.dataset.go); }));
+  document.getElementById('prev').addEventListener('click', () => go(at - 1));
+  document.getElementById('next').addEventListener('click', () => go(at + 1));
+  addEventListener('keydown', (e) => {
+    if (document.querySelector('.pop:not([hidden])')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(at + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(at - 1); }
+  });
+  if (location.hash === '#takeaways') go(1);
+
+  // The four buttons on slide two open their pop-ups; ✕, a click outside or Esc closes them.
+  function pop(id) {
+    if (open) open.hidden = true;
+    open = id ? document.getElementById(`pop-${id}`) : null;
+    if (open) { open.hidden = false; open.querySelector('.pop-x').focus(); }
+  }
+  document.querySelectorAll('[data-pop]').forEach((b) => b.addEventListener('click', () => pop(b.dataset.pop)));
+  document.querySelectorAll('.pop').forEach((p) => p.addEventListener('click', (e) => {
+    if (e.target === p || e.target.closest('.pop-x')) pop(null);
+  }));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') pop(null); }, true);
+</script>
 </body>
 </html>

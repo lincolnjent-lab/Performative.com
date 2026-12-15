@@ -7,8 +7,8 @@ export const getService = () => (document.documentElement.dataset.service === 's
 export const onServiceChange = (fn) => listeners.add(fn);
 
 const TEXT = {
-  apple: { ask: 'Hey! Show me your Apple Music export.', open: 'Open in Apple', sample: 'sample/apple-music-play-activity-sample.csv' },
-  spotify: { ask: 'Hey! Show me your Spotify history.', open: 'Open in Spotify', sample: 'sample/spotify-streaming-history-sample.json' }
+  apple: { ask: 'Hey! Show me your Apple Music export.', open: 'Open in Apple', sample: '/sample/apple-music-play-activity-sample.csv' },
+  spotify: { ask: 'Hey! Show me your Spotify history.', open: 'Open in Spotify', sample: '/sample/spotify-streaming-history-sample.json' }
 };
 export const serviceText = (key) => TEXT[getService()][key];
 
