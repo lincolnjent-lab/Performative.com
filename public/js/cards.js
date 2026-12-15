@@ -50,8 +50,37 @@ export function initCards(announce, songs = POOL) {
       if (picks.length === SHOW) break;
       if (isFree(s) && !picks.some((p) => p.artist === s.artist)) { picks.push(s); shown.add(keyOf(s)); }
     }
+    // Not enough different artists left? Let an artist repeat rather than leave a gap.
+    for (const s of pool) {
+      if (picks.length === SHOW) break;
+      if (isFree(s) && !picks.includes(s) && !shown.has(keyOf(s))) { picks.push(s); shown.add(keyOf(s)); }
+    }
+    grid.pool = pool;
     grid.replaceChildren(...picks.map((song) => makeCard(song, pool, announce, grid.dataset.group)));
+    if (picks.length < SHOW) fillUp(grid, pool, announce);
   });
+}
+
+// Still short (the list ran dry): find more songs and add cards until the row has SHOW.
+async function fillUp(grid, pool, announce) {
+  if (!more) return;
+  const group = grid.dataset.group;
+  try {
+    const genres = [...new Set(pool.map((s) => s.genre).filter(Boolean))];
+    const avoid = [...new Set([...pool.map((s) => s.artist), ...state.rejected])];
+    const found = await more(group, { genres, avoid });
+    if (grid.pool !== pool) return; // the row was refilled meanwhile
+    const have = new Set(pool.map(keyOf));
+    (found || []).forEach((x) => { if (!have.has(keyOf(x))) { have.add(keyOf(x)); pool.push(x); } });
+    const onRow = () => [...grid.querySelectorAll('.card')];
+    for (const x of pool) {
+      if (onRow().length >= SHOW) break;
+      if (isFree(x) && !shown.has(keyOf(x)) && !onRow().some((c) => c.dataset.key.split('|')[0] === x.artist.toLowerCase())) {
+        shown.add(keyOf(x));
+        grid.append(makeCard(x, pool, announce, group));
+      }
+    }
+  } catch { /* offline: the row stays as it is */ }
 }
 
 // Reshuffle: every card on screen swaps to a different song it hasn't shown right now.
