@@ -94,6 +94,7 @@ async function spotifyFromLink(from) {
     ask.search = new URLSearchParams({ url: page.toString(), userCountry: 'US' });
     const res = await fetch(ask, { cf: { cacheTtlByStatus: { '200-299': 86400, '400-599': 0 } } });
     if (res.ok) link = (await res.json()).linksByPlatform?.spotify?.url || null;
+    else if (new URL(from).searchParams.has('why')) return json({ status: res.status, body: (await res.text()).slice(0, 300) });
   } catch {
     // song.link is down or busy: the page keeps its Spotify search link.
   }
