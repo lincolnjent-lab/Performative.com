@@ -88,7 +88,6 @@ async function songsFor(list) {
         thumb: t.album?.cover_small || '',
         preview: t.preview || '',
         url: '',
-        deezerUrl: t.link || (t.id ? `https://www.deezer.com/track/${t.id}` : ''),
         fans: artist.nb_fan,
         why: `Only ${fans(artist.nb_fan)}. Sounds close to ${close}.`
       };

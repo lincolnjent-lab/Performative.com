@@ -5,8 +5,6 @@
 // Spotify developer app: add its keys as the Worker secrets SPOTIFY_CLIENT_ID and
 // SPOTIFY_CLIENT_SECRET. Without them it answers 503 and the page uses a Spotify search.
 // GET /api/spotify?artist= alone finds an artist's Spotify page instead.
-// GET /api/spotify?from=<Apple Music or Deezer song page> turns that page into the
-// song's Spotify page with song.link, which needs no key.
 // GET /api/genre?artist= gives an artist's main genre, from the same search, for
 // artists the "Who are you?" quiz doesn't already know.
 
@@ -81,29 +79,7 @@ async function spotifyAuth(env) {
   return value;
 }
 
-// GET /api/spotify?from=<Apple Music or Deezer song page> asks song.link (free, no key)
-// for the same song's Spotify page. The page tries song.link itself first; this is for
-// when the browser isn't allowed to.
-async function spotifyFromLink(from) {
-  let page;
-  try { page = new URL(from); } catch { return json({ error: 'Bad link.' }, 400); }
-  if (page.protocol !== 'https:' || !/^(music\.apple\.com|(www\.)?deezer\.com)$/.test(page.hostname)) return json({ error: 'Bad link.' }, 400);
-  let link = null;
-  try {
-    const ask = new URL('https://api.song.link/v1-alpha.1/links');
-    ask.search = new URLSearchParams({ url: page.toString(), userCountry: 'US' });
-    const res = await fetch(ask, { cf: { cacheTtlByStatus: { '200-299': 86400, '400-599': 0 } } });
-    if (res.ok) link = (await res.json()).linksByPlatform?.spotify?.url || null;
-    else if (new URL(from).searchParams.has('why')) return json({ status: res.status, body: (await res.text()).slice(0, 300) });
-  } catch {
-    // song.link is down or busy: the page keeps its Spotify search link.
-  }
-  return json({ url: link }, 200, link ? { 'cache-control': 'public, max-age=86400' } : { 'cache-control': 'no-store' });
-}
-
 async function findOnSpotify(url, env) {
-  const from = url.searchParams.get('from');
-  if (from) return spotifyFromLink(from.slice(0, 500));
   if (!env.SPOTIFY_CLIENT_ID || !env.SPOTIFY_CLIENT_SECRET) return json({ error: 'not_configured' }, 503);
   if (url.searchParams.has('artist') && !url.searchParams.has('title')) return findArtistOnSpotify(url, env);
   const title = (url.searchParams.get('title') || '').slice(0, 200);

@@ -154,7 +154,7 @@ function makeCard(first, pool, announce, group) {
     const current = song;
     openLink.href = linkNow(current, service);
     // Look up the exact page once the back is showing, before you can tap it.
-    // (Not for every card on screen: song.link only answers about 10 lookups a minute.)
+    // (Not for every card on screen, so the free searches aren't flooded.)
     if (!card.classList.contains('is-flipped')) return;
     findLink(current, service).then((better) => {
       if (better && song === current && getService() === service) openLink.href = linkNow(current, service);

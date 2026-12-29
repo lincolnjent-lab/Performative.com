@@ -29,8 +29,8 @@ export function toggleLike(song) {
     store(list);
     return false;
   }
-  const { title, artist, album, art, thumb, preview: clip, url, spotifyUrl, deezerUrl, color, genre, why, fans } = song;
-  list.push({ title, artist, album, art, thumb, preview: clip, url, spotifyUrl, deezerUrl, color, genre, why, fans });
+  const { title, artist, album, art, thumb, preview: clip, url, spotifyUrl, color, genre, why, fans } = song;
+  list.push({ title, artist, album, art, thumb, preview: clip, url, spotifyUrl, color, genre, why, fans });
   store(list);
   return true;
 }
