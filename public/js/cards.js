@@ -153,6 +153,9 @@ function makeCard(first, pool, announce, group) {
     const service = getService();
     const current = song;
     openLink.href = linkNow(current, service);
+    // Look up the exact page once the back is showing, before you can tap it.
+    // (Not for every card on screen: song.link only answers about 10 lookups a minute.)
+    if (!card.classList.contains('is-flipped')) return;
     findLink(current, service).then((better) => {
       if (better && song === current && getService() === service) openLink.href = linkNow(current, service);
     });
@@ -180,6 +183,7 @@ function makeCard(first, pool, announce, group) {
     play.inert = isFlipped();
     card.classList.toggle('is-flipped', isFlipped()); // hides the play button while the back shows
     back.inert = !isFlipped();
+    if (isFlipped()) refreshLink();
     (isFlipped() ? back.querySelector('.back-btn') : front).focus({ preventScroll: true });
   }
   front.addEventListener('click', () => turn());

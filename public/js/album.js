@@ -4,7 +4,7 @@
 // Saved in this browser only (freshfinds-album-v1).
 import { getService, serviceText, onServiceChange } from './service.js';
 import { preview, forget } from './player.js';
-import { linkNow } from './links.js';
+import { linkNow, findLink } from './links.js';
 
 const KEY = 'freshfinds-album-v1';
 const keyOf = (s) => `${s.artist}|${s.title}`.toLowerCase();
@@ -29,10 +29,20 @@ export function toggleLike(song) {
     store(list);
     return false;
   }
-  const { title, artist, album, art, thumb, preview: clip, url, spotifyUrl, color, genre, why, fans } = song;
-  list.push({ title, artist, album, art, thumb, preview: clip, url, spotifyUrl, color, genre, why, fans });
+  const { title, artist, album, art, thumb, preview: clip, url, spotifyUrl, deezerUrl, color, genre, why, fans } = song;
+  list.push({ title, artist, album, art, thumb, preview: clip, url, spotifyUrl, deezerUrl, color, genre, why, fans });
   store(list);
   return true;
+}
+
+// Remember a song's exact page once it's found, so it opens straight away next time.
+function keepLink(song) {
+  const list = albumSongs();
+  const saved = list.find((x) => keyOf(x) === keyOf(song));
+  if (!saved) return;
+  saved.url = song.url || saved.url;
+  saved.spotifyUrl = song.spotifyUrl || saved.spotifyUrl;
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* full or private */ }
 }
 
 export function initAlbum($) {
@@ -88,7 +98,9 @@ export function initAlbum($) {
       li.querySelector('b').textContent = s.title;
       li.querySelector('small').textContent = s.artist;
       const open = li.querySelector('.album-open');
-      open.href = linkNow(s, getService());
+      const service = getService();
+      open.href = linkNow(s, service);
+      findLink(s, service).then((better) => { if (better && getService() === service) { open.href = linkNow(s, service); keepLink(s); } });
       open.textContent = serviceText('open');
       const play = li.querySelector('.album-play');
       play.hidden = !s.preview;
